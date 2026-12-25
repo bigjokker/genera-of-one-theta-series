@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite the paper below when using its results or its verification programs."
+title: "How many genera can one theta series meet?"
+type: software
+authors:
+  - name: "bigjokker"
+version: "1.0.0"
+date-released: "2026-12-25"
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: "Let g(n) be the largest number of distinct genera met by the positive definite rational lattices of rank n that share one theta series. The paper proves g(1) = g(2) = g(3) = g(4) = 1, g(5) = g(6) = 2, g(7) = 4, g(8) = 6 and 8 <= g(9) <= 9. The upper bounds come from a local theorem. One theta series fixes the rank, the determinant and every local isometry class at the odd primes, and two lattices with the same theta series lie in one genus exactly when their Gram matrices have the same elementary divisors at 2. The remaining dyadic rank strings are counted. The lower bounds are explicit Gram matrices. In rank nine, 208 pairwise nonisometric indecomposable even lattices of determinant 24^9 share one theta series and lie in eight genera, which a comparison at two cusps of Gamma_0(576) proves. The proofs are computer-assisted. A standard-library Python reader regenerates the finite computations. The code is under MIT and the paper, guides, data and expected output under CC BY 4.0. The author used AI assistance. There is no independent human referee report."
+keywords:
+  - "lattices"
+  - "theta series"
+  - "genus of a quadratic form"
+  - "isospectral lattices"
+  - "linking pairings"
+  - "computer-assisted proof"
+preferred-citation:
+  type: unpublished
+  authors:
+    - name: "bigjokker"
+  title: "How many genera can one theta series meet?"
+  year: 2026
+  version: "1.0.0"
+  notes: "Computer-assisted research preprint, version 1.0.0 with verification programs, 25 December 2026."

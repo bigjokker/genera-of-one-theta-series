@@ -1,0 +1,14 @@
+{
+  "schema": "rank9-provenance-v1",
+  "dataset": "data/rank9_bank208.json",
+  "conversion": [
+    "Retained the 208 symmetric 9x9 even bilinear Gram matrices as row-order upper triangles (45 integers each).",
+    "Stripped redundant five-digit dyadic labels; all 2-adic and 3-adic invariants are recomputed from the matrices.",
+    "Retained only the zero-based reciprocal partner index and the 9x9 integral basis matrix Z from each record.",
+    "Stripped parent indices, line vectors, and duplicate-orbit tables; these are unnecessary for the direct two-cusp proof.",
+    "Verified exact coordinate order without reversal: Z^t (576 H_i^{-1}) Z = H_partner using the ordinary matrix inverse.",
+    "Verified unimodularity |det Z| = 1 (both orientations +1 and -1 occur)."
+  ],
+  "scope_note": "This dataset supports the positive existence theorem (208 pairwise nonisometric indecomposable lattices in eight genera sharing one ordinary theta series). It does not certify exactness of 208 on that series.",
+  "integrity_note": "File digests are verified separately by integrity.py against SHA256SUMS."
+}

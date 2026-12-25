@@ -1,0 +1,50 @@
+# Expected deterministic output (no timestamps or host-specific paths)
+
+## python -I -B integrity.py
+PASS integrity: 24 files verified (hash identity only; proves no theorem)
+
+## python -I -B reader.py full --workers 1
+PASS integrity: 24 files verified (hash identity only; proves no theorem)
+PASS example (offline worked spotlight):
+  rank5 row B (c=3) L2/L3: index=512, det G=2016, first_rows=[[3, 2, 4, 2, 2], [3, 2, 5, 0, 6]], even outside row/col 1
+  rank5 row B rank(G mod 2)=[1, 2], H=2G strings=[[0, 1, 3, 1], [0, 2, 1, 2]]
+  rank5 row B box |coord|<=7: 1615 vectors each, exact Q-preserving involution
+  rank5 row B a(0..10)=[1, 0, 0, 2, 2, 2, 2, 8, 4, 10, 16], a(0..40) equal (sum=1235)
+  rank5 flip L2->L3 (even): (2, 2, 6, 6, 0) -> (2, -2, -6, 6, 0)
+  rank5 flip L2->L3 (odd):  (1, 1, 5, 13, 1) -> (1, 1, 5, 13, -1)
+  rank7 set0 ranks (scales 0..4): [[0, 1, 5, 1, 0], [0, 2, 3, 2, 0], [0, 3, 1, 3, 0], [2, 1, 1, 1, 2]]
+  rank7 set0 a(0..8): [1, 0, 0, 6, 6, 14, 32, 30, 44]
+  rank9 duality: 0<->2 (det Z0=-1, det Z2=-1), fixed 73 (det Z73=-1)
+  rank9 row0: a(0..23) sum=71, span_det=8632918, K_20=20797188
+  rank9 K_20 vs K_21: row4=(19888644, 31748772), row31=(19997508, 31748772) [collides at 21]
+  rank9 two-cusp arithmetic: 2*(240+1) + 2*(240+1) = 964 > 960 = 10*1152/12
+PASS clusters (1..9, two independent algorithms agree):
+  patterns tested: 511
+  labelled list totals: [1, 3, 11, 34, 108, 336, 1049, 3267, 10179]
+  single-cluster maxima: [1, 1, 1, 1, 2, 2, 4, 6, 9]
+  best proper-product maxima: [0, 1, 1, 1, 1, 2, 2, 4, 6]
+  overall maxima (with products): [1, 1, 1, 1, 2, 2, 4, 6, 9]
+  maximizing-key counts: [1, 3, 11, 34, 2, 16, 1, 1, 1]
+  mass-9 unique maximizing key: sites=[1, 2, 3, 4, 5] moment=27 lists=9
+  maximizing keys with interior unmarked positions: 32
+PASS rank5: 12288 signed mod-16 transitions; rows A (det 21504) and B (det 64512) verified as H = 2G
+PASS rank6: H_5 (+) [2] orthogonal extensions preserve rank differences for rows A and B
+PASS rank7: 3 sets x 4 matrices, det=442368, level=48, T<=32, sums=[15587, 15647, 15485], set-0 indecomposable
+PASS rank8: 3 sets x 6 matrices, det=7340032, level=224, T<=128, sums=[6533999, 6534243, 6534179], set-0 indecomposable
+PASS rank9 (rows=208/208, cutoff=240, workers=1):
+  levels={576: 208} det=24^9=2641807540224
+  involution fixed=[73, 74, 77, 87] fixed_det_Z={73: -1, 74: 1, 77: -1, 87: 1} det(Z) signs={-1: 110, 1: 98} cycle_det_prod={-1: 36, 1: 66}
+  genera=8 rank_counts={'11511': 4, '12321': 4, '13131': 16, '13212': 20, '21231': 20, '21312': 40, '22122': 16, '31113': 88}
+  short T<=23: pair_counts={11: 1, 14: 2, 15: 2, 17: 4, 18: 2, 20: 8, 21: 4, 23: 12}, span_first={21: 162, 23: 46}, row0_span_det=8632918
+  K_T distinct at (17,18,20,21,23): [196, 205, 208, 207, 207]; K_21 collision=[4, 31]
+  J_T prefix distinct at (11,14,15,17,18,20,21,23): [1, 18, 74, 183, 202, 207, 208, 208]
+  cross-checks: rational_LDL_T<=23=208, explicit_pair_sum=208
+  theta T=0..240: sum_per_matrix=2397965 grand_total=498776720
+  two-cusp order check: 482+482=964 vs bound 960 (sufficient=True)
+PASS integrity: 24 files verified (hash identity only; proves no theorem)
+RESULT full: PASS
+
+## python -I -B reader.py damage
+PASS damage: 35/35 checks passed
+RESULT damage: PASS
+(On platforms that permit unprivileged symlinks, the final integrity test prints `integrity_rejects_symlink` rather than `integrity_symlink_os_check`.)

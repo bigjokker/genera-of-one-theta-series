@@ -1,0 +1,1785 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={bigjokker},pdftitle={How many genera can one theta series meet?},
+ pdfsubject={Computer-assisted research preprint, version 1.0.0},bookmarksnumbered=true}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dep}[1]{\textup{[#1]}}
+
+\title{How many genera can one theta series meet?}
+\author{bigjokker}
+\date{Computer-assisted research preprint, version 1.0.0\\25 December 2026}
+
+\begin{document}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\maketitle
+
+\begin{abstract}
+Two positive definite lattices can have the same number of vectors of every length without being isometric, and
+even without lying in the same genus. Let $g(n)$ be the largest number of distinct genera that the lattices with one
+common theta series can meet, over all positive definite rational lattices of rank $n$. We prove
+$g(1)=g(2)=g(3)=g(4)=1$, $g(5)=g(6)=2$, $g(7)=4$, $g(8)=6$ and $8\le g(9)\le 9$. The upper bounds come from a local
+theorem: one theta series fixes the rank, the determinant and every local isometry class at the odd primes, and two
+lattices with the same theta series lie in one genus exactly when their Gram matrices have the same elementary
+divisors at~$2$. What the series leaves open is a short list of dyadic rank strings, which we count. The lower bounds
+are explicit Gram matrices. In rank nine we exhibit $208$ pairwise nonisometric indecomposable even lattices of
+determinant $24^9$ with one theta series, in eight genera; a comparison at two cusps of $\Gamma_0(576)$ proves that
+their series agree in every degree. Whether nine genera can share one theta series in rank nine remains open.
+
+The proofs are computer-assisted. They combine hand arguments, exact finite computations whose programs are included,
+and cited theorems. AI systems assisted the author throughout. There is no independent human referee report.
+\end{abstract}
+
+\paragraph{How to read this paper.} Section~\ref{ld:sec:intro} explains the four objects involved, states the
+answer and works one example by hand. Section~\ref{s1:sec:local} proves the local theorem. Section~\ref{s2:sec:bounds} counts
+the dyadic rank strings that one theta series can leave open and proves the upper bounds through rank nine.
+Section~\ref{lf:sec:lower} proves the lower bounds in ranks five to eight, and Section~\ref{sec:nine} the lower bound
+eight in rank nine. Section~\ref{ld:sec:open} separates what is proved from what is not.
+Section~\ref{ld:sec:verify} explains how to run the checks, and Section~\ref{ld:sec:deps} lists what each result rests
+on and describes the AI assistance.
+
+\section{The question and the answer}\label{ld:sec:intro}
+
+\subsection{Four different objects}
+A \emph{lattice} here is a free abelian group $\Z^n$ with a positive definite symmetric bilinear form. We record it by
+its Gram matrix $A$ in a basis. Four objects are attached to it; the first three go from the finest to the coarsest:
+\begin{enumerate}
+\item its \emph{isometry class}: the matrices $U^tAU$ with $U\in\GL_n(\Z)$;
+\item its \emph{genus}: the matrices $A'$ that are isometric to $A$ over the $p$-adic integers $\Z_p$ for every prime
+  $p$ and over the reals; for positive definite matrices of the same rank the real condition is automatic;
+\item its \emph{dyadic rank string}: the numbers $r_0,r_1,r_2,\dots$ of elementary divisors of $A$ (after the scaling
+  fixed in Section~\ref{s1:sec:conv}) whose $2$-adic valuation is $0,1,2,\dots$;
+\item its \emph{theta series} or \emph{spectrum}: the number of vectors of each norm.
+\end{enumerate}
+An isometry class lies in one genus, and a genus has one dyadic rank string, because the elementary divisors of a
+matrix over $\Z_2$ do not change under $A\mapsto U^tAU$ with $U\in\GL_n(\Z_2)$. The theta series is constant on an
+isometry class but not on a genus. In the other direction several isometry classes can share one theta series, and
+these classes can lie in different genera. Different dyadic rank strings always mean different genera. Section~\ref{s1:sec:local}
+shows that, among lattices with one theta series, the converse holds as well: the genus is determined by the dyadic
+rank string. The question of this paper is how many genera one theta series can meet.
+
+\begin{definition}\label{ld:def:g}
+For $n\ge1$ let $g(n)$ be the largest number of distinct genera that occur among positive definite rational lattices
+of rank $n$ with one common theta series, the maximum being taken over all theta series of such lattices.
+\end{definition}
+
+\subsection{The answer}\label{ld:sec:answer}
+
+\begin{maintheorem}\label{ld:thm:main}
+The values of $g$ through rank nine are
+\begin{center}
+\begin{tabular}{lccccccccc}
+\toprule
+$n$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$\\
+\midrule
+$g(n)$ & $1$ & $1$ & $1$ & $1$ & $2$ & $2$ & $4$ & $6$ & $8$ or $9$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In ranks five, seven and eight the maximum is attained by lattices that are all indecomposable, and in rank nine the
+lower bound eight is attained by indecomposable lattices.
+\end{maintheorem}
+
+The upper bounds rest on the following local theorem, proved in Section~\ref{s1:sec:local}, and on a finite count in
+Section~\ref{s2:sec:bounds}.
+
+\begin{maintheorem}\label{ld:thm:local}
+Let $L$ and $L'$ be positive definite rational lattices with the same theta series. Then $L$ and $L'$ have the same
+rank and determinant and are isometric over $\Z_p$ for every odd prime $p$ (after the common scaling of
+Section~\ref{s1:sec:conv}). They lie in the same genus if and only if their Gram matrices have the same elementary
+divisors over $\Z_2$.
+\end{maintheorem}
+
+The lower bound in rank nine is a statement about explicit matrices.
+
+\begin{maintheorem}\label{ld:thm:nine}
+There are $208$ pairwise nonisometric indecomposable even positive definite integral symmetric $9\times9$ matrices of
+determinant $24^9$, all with the same theta series, and they lie in exactly eight genera. In particular
+$g(9)\ge8$.
+\end{maintheorem}
+
+We do not claim that these are all the lattices with that theta series; Section~\ref{ld:sec:open} explains what that
+stronger statement would need. Section~\ref{s2:sec:bounds} explains why the count of dyadic rank strings leaves room for
+nine genera in rank nine, so that the question there is open by one.
+
+\subsection{An example by hand}\label{ld:sec:example}
+
+The smallest case shows every feature of the problem. The construction is the rank-five witness of the
+author's earlier internal notes, reproduced and checked here; Section~\ref{lf:sec:lower} gives the full proofs.
+
+\begin{example}\label{ld:ex:rank5}
+For $i\in\{2,3\}$ let $L_i$ be the set of $(x_1,x_2,x_3,x_4,z)\in\Z^5$ with
+\[
+x_1\equiv x_2\equiv x_3\equiv x_4 \pmod 4,\qquad z\equiv x_1\pmod 2,\qquad
+x_1+x_i-x_j-x_k\equiv 4(x_1-z)\pmod{16},
+\]
+where $\{i,j,k\}=\{2,3,4\}$. Give both the form
+\[
+Q(x_1,x_2,x_3,x_4,z)=\bigl(x_1^2+x_2^2+3x_3^2+7x_4^2+12z^2\bigr)/8 .
+\]
+
+\emph{Equal theta series.} The map that negates $x_2$ and $x_3$ when $x_1$ is even, negates $z$ when $x_1$ is odd and
+$x_3-x_2\equiv4\pmod 8$, and does nothing otherwise, is its own inverse and sends $L_2$ onto $L_3$: when $x_1$ is even
+it keeps the common residue modulo four and exchanges the two left sides of the last congruence, and when $x_1$ is odd
+the two left sides differ by $2(x_3-x_2)$, which is $0$ or $8$ modulo $16$, while the right side changes by $8z\equiv8\pmod{16}$ exactly when $z$ is
+negated. Signs do not change $Q$, so $L_2$ and $L_3$ have the same number of vectors of each norm.
+
+\emph{Different genera.} A basis of $L_i$ is given by $x_1=x$, $x_j=x+4m$, $x_k=x+4n$, $z=x+2q$,
+$x_i=x+4(m+n-2q+4f)$ with $j<k$ and $(x,m,n,q,f)\in\Z^5$; both lattices have index $512$ in $\Z^5$. In this basis
+the Gram matrix $G_i$ of $Q$ has determinant $2016$, every entry outside its first row and column is even, and the
+first rows are
+\[
+G_2:\ (3,2,4,2,2),\qquad G_3:\ (3,2,5,0,6).
+\]
+So $G_2$ has rank $1$ modulo $2$ and $G_3$ has rank $2$. The rank modulo $2$ is the number of odd elementary divisors,
+an invariant over $\Z_2$, so $L_2$ and $L_3$ lie in different genera. With $H_i=2G_i$, the even matrices of the
+convention in Section~\ref{s1:sec:conv}, the dyadic rank strings are $(0,1,3,1)$ and $(0,2,1,2)$.
+
+\emph{What the theta series sees.} The common series begins
+$1+2q^3+2q^4+2q^5+2q^6+8q^7+4q^8+10q^9+16q^{10}+\cdots$. Section~\ref{s1:sec:local} shows that it fixes the scales
+$S=\{1,2,3\}$ at which the $2$-adic Jordan constituent of $H_i$ is odd and the numbers
+$h(k)=\sum_{j<k}(k-j)r_j$ for every $k\notin S$. The two strings give $h(2)=1$ and $h(2)=2$, and agree at every other
+$k$; since $2\in S$, this one difference is invisible to the series. This is the mechanism behind every example in the
+paper.
+\end{example}
+
+A program in the package repeats these checks: the basis, the index, the two determinants and first rows, the sign
+map on all residue classes modulo $16$ and on all vectors with coordinates of absolute value at most seven, and the first $41$ coefficients of both series.
+
+\providecommand{\Z}{\mathbb Z}
+\providecommand{\Q}{\mathbb Q}
+\providecommand{\R}{\mathbb R}
+\providecommand{\F}{\mathbb F}
+\providecommand{\GL}{\operatorname{GL}}
+
+\section{What one theta series fixes locally}\label{s1:sec:local}
+
+\subsection{Conventions}\label{s1:sec:conv}
+A lattice is given by an even, integral, symmetric, positive definite $n\times n$ matrix $H$, the bilinear Gram
+matrix on $\Z^n$. Its exponent is $e(x)=x^tHx/2$ and its series is
+\[
+  \Theta_H=\sum_{x\in\Z^n}q^{e(x)}=\sum_{t\ge0}a_H(t)\,q^t .
+\]
+A positive definite rational lattice $(L,Q)$, with series $\sum_{x\in L}q^{Q(x)}$, is brought to this form as follows.
+Choose a rational $c>0$ with $cQ(L)\subseteq\Z$. Such a $c$ depends only on the exponents that occur, so one $c$
+serves every lattice with the same series. Put $e=cQ$ and let $H$ be the Gram matrix of
+$(x,y)\mapsto e(x+y)-e(x)-e(y)$ in a basis of $L$. Then $H$ is even and $e(x)=x^tHx/2$. A common scaling preserves
+isometry at every place, and so it preserves the genus relation and the number of genera met by one series.
+Replacing $c$ by $2^ac$ shifts every dyadic scale index below by $a$, and similarly at odd primes.
+
+Two matrices $H,H'$ of rank $n$ lie in one \emph{genus} if $H'=W^tHW$ for some $W\in\GL_n(\Z_p)$ at every prime
+$p$, and they are isometric over $\R$. Two positive definite matrices of the same rank are always isometric over
+$\R$. This is the only use of the real place in this section. No step below passes through rational isometry.
+
+For a symmetric matrix $A$ over $\Z$ or $\Z_p$ and $m=p^k$ (or any $m\ge1$ when $A$ is integral) put
+\[
+  \gamma_m(A)=m^{-n}\sum_{x\in(\Z/m)^n}\exp\bigl(2\pi i\,x^tAx/m\bigr).
+\]
+For even $H$ and $m=2^{k+1}$ this is the mean of $\exp(2\pi i\,e(x)/2^k)$ over $x\bmod 2^k$.
+
+\emph{Relation to the author's earlier internal notes.} Their rank-five and rank-six data use an integral Gram $G$
+with norm $G[x]=x^tGx$. They enter here as $H=2G$, so that $e(x)=G[x]$. Then $r_j(H)=r_{j-1}(G)$, $S(H)=S(G)+1$,
+$h_H(k)=h_G(k-1)$ and $\gamma_{2^{k+1}}(H)=\gamma_{2^k}(G)$, in the notation of \S\ref{s1:sec:jordan}.
+
+\subsection{Rank, determinant and residue averages}
+
+\begin{lemma}\label{s1:lem:series}
+$\Theta_H$ determines $n$, $\det H$ and $\gamma_m(H)$ for every $m\ge1$.
+\end{lemma}
+
+\begin{proof}
+Let $N(R)=\sum_{t\le R}a_H(t)$, the number of $x\in\Z^n$ with $x^tHx\le 2R$. The ellipsoid $x^tHx\le2R$ has volume
+$\omega_n(2R)^{n/2}(\det H)^{-1/2}$, where $\omega_n$ is the volume of the unit ball in $\R^n$. Counting fundamental cells
+that meet it gives $N(R)=\omega_n(2R)^{n/2}(\det H)^{-1/2}+O(R^{(n-1)/2})$. So $n$ is the growth exponent of
+$N(R)^2$ in $R$, and $\det H=\lim_{R\to\infty}\bigl(\omega_n(2R)^{n/2}/N(R)\bigr)^2$.
+
+Fix $m$. Since $(x+my)^tH(x+my)\equiv x^tHx \pmod m$, the function $x\mapsto\exp(2\pi i\,x^tHx/m)$ is constant on
+each class $x_0+m\Z^n$. Each class is a translate of a lattice of covolume $m^n$, so the same count gives
+$N(R)m^{-n}+O(R^{(n-1)/2})$ points of the class in the ellipsoid. Hence
+\[
+  \gamma_m(H)=\lim_{R\to\infty}\frac1{N(R)}\sum_{e(x)\le R}\exp\bigl(2\pi i\cdot 2e(x)/m\bigr)
+            =\lim_{R\to\infty}\frac1{N(R)}\sum_{t\le R}a_H(t)\,e^{4\pi i t/m},
+\]
+which is read off from the coefficients.
+\end{proof}
+
+\subsection{Jordan splittings, marked sites and the function \emph{h}}\label{s1:sec:jordan}
+Over $\Z_p$ there is $W\in\GL_n(\Z_p)$ with $W^tHW=\bigoplus_{j\ge0}p^jH_j$, where each $H_j$ is unimodular of
+rank $r_j\ge0$; compare \cite[91C]{OMeara}. To see this, let $p^v$ be the least power of $p$ that occurs in an entry.
+If a diagonal entry has valuation $v$, the corresponding basis vector $e$ splits off. Indeed, for every other basis
+vector $f$ the coefficient $(e^tHf)/(e^tHe)$ is $p$-integral, so $f\mapsto f-\frac{e^tHf}{e^tHe}e$ is an integral
+change of basis. Otherwise some off-diagonal entry, say in the pair $e,f$, has valuation $v$, and all diagonal
+entries have larger valuation. For odd $p$, replacing $e$ by $e+f$ gives a diagonal entry
+$e^tHe+2e^tHf+f^tHf$ of valuation $v$, and we are in the first case. For $p=2$ the plane spanned by $e,f$ has Gram
+matrix $2^v\left(\begin{smallmatrix}a&b\\b&c\end{smallmatrix}\right)$ with
+$b$ a unit and $a,c$ even. The inverse of this matrix has entries of valuation at least $-v$, so the plane splits
+off integrally in the same way. Repeat on the complement. The number $r_j$ is the number of elementary divisors of
+$H$ of $p$-adic valuation exactly $j$, so it does not depend on the splitting. For $p=2$ we call the scale $j$ \emph{marked} if $H_j$ is odd, that is, if $x^tH_jx$ is odd
+for some $x$. Let $S$ be the set of marked scales. Lemma~\ref{s1:lem:abs} shows that $S$ does not depend on the
+splitting. Since $H$ is even, $0\notin S$. Put
+\[
+   h(k)=\sum_{j<k}(k-j)\,r_j\quad(k\ge0),\qquad h(k)=0\ (k<0),
+\]
+so that $r_k=h(k+1)-2h(k)+h(k-1)$ and $h(k)=k\sum_{j<k}r_j-\sum_{j<k}jr_j$. We call $(r_0,r_1,\dots)$ the
+\emph{string} of $H$ at $p$. An even unimodular $\Z_2$-lattice has even rank: modulo $2$ its form is alternating and
+nondegenerate. Hence $r_j$ is even for $j\notin S$ and $r_j\ge1$ for $j\in S$. The moment $\sum_j jr_j$ is the
+$2$-adic valuation of $\det H$.
+
+Two elementary rules are used throughout. If $W\in\GL_n(\Z_p)$ and $W_0$ is an integral matrix with
+$W_0\equiv W\pmod{p^k}$, then $x\mapsto W_0x$ permutes $(\Z/p^k)^n$, so
+$\gamma_{p^k}(W^tAW)=\gamma_{p^k}(A)$. Also $\gamma_m(A\oplus B)=\gamma_m(A)\gamma_m(B)$, and
+$\gamma_{p^k}(p^jA)=\gamma_{p^{k-j}}(A)$ for $k\ge j$ while $\gamma_{p^k}(p^jA)=1$ for $k\le j$.
+
+\begin{lemma}\label{s1:lem:abs}
+For an odd prime $p$ and $k\ge0$, $|\gamma_{p^k}(H)|^2=p^{-h_p(k)}$, where $h_p$ is formed from the ranks at $p$.
+At $p=2$, for $k\ge0$,
+\[
+   |\gamma_{2^{k+1}}(H)|^2=\begin{cases}0,& k\in S,\\ 2^{-h(k)},& k\notin S.\end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+For any $m$, expand $|\gamma_m|^2$ as a double sum over $x,y$ and put $y=x+z$. Since
+$(x+z)^tH(x+z)-x^tHx=2x^tHz+z^tHz$ and $\sum_x\exp(2\pi i\,2x^tHz/m)$ is $m^n$ or $0$ according as
+$2Hz\equiv0\pmod m$ or not,
+\[
+   |\gamma_m(H)|^2=m^{-n}\sum_{z\in Z_m}\exp\bigl(2\pi i\,z^tHz/m\bigr),\qquad Z_m=\{z\bmod m:\ 2Hz\equiv0\ (m)\}.
+\]
+On the subgroup $Z_m$ the map $z\mapsto\exp(2\pi i\,z^tHz/m)$ is a character, because the cross term $2z^tHw$ is
+divisible by $m$. So $|\gamma_m|^2$ is $m^{-n}|Z_m|$ if the character is trivial and $0$ otherwise. Both $Z_m$ and
+the character may be computed in a Jordan splitting, coordinate block by coordinate block.
+
+Let $p$ be odd and $m=p^k$. On the block $p^jH_j$ the condition is $z_j\equiv0\pmod{p^{\max(k-j,0)}}$, so
+$|Z_m|=p^{kn-h(k)}$. For $j<k$ write $z_j=p^{k-j}w$; then $p^jz_j^tH_jz_j/p^k=p^{k-j}w^tH_jw\in\Z$. For $j\ge k$ the
+value is integral as well. So the character is trivial and $|\gamma_{p^k}|^2=p^{-h(k)}$.
+
+Let $p=2$ and $m=2^{k+1}$. The condition is $H z\equiv 0\pmod{2^k}$, so again $z_j\equiv0\pmod{2^{\max(k-j,0)}}$
+and $|Z_m|=2^{(k+1)n-h(k)}$. For $j<k$ and $z_j=2^{k-j}w$ the value $2^jz_j^tH_jz_j/2^{k+1}=2^{k-j-1}w^tH_jw$ is
+integral. For $j>k$ it is integral. For $j=k$ it is $z_k^tH_kz_k/2$. This gives a trivial character exactly when
+$H_k$ is even. So $|\gamma_{2^{k+1}}|^2=2^{-h(k)}$ if $k\notin S$, and $0$ if $k\in S$.
+\end{proof}
+
+\begin{proposition}\label{s1:prop:odd}
+For every odd prime $p$, the $\Z_p$-isometry class of $H$ is determined by $\Theta_H$.
+\end{proposition}
+
+\begin{proof}
+By Lemmas~\ref{s1:lem:series} and~\ref{s1:lem:abs} the values $h_p(k)$, and hence all ranks $r_j$ at $p$, are known.
+For the phases, let $u\in\Z_p^\times$ and $\ell\ge2$. Write $x=x_0+p^{\ell-1}t$ with $x_0\bmod p^{\ell-1}$ and
+$t\bmod p$. Then $ux^2\equiv ux_0^2+2ux_0p^{\ell-1}t\pmod{p^\ell}$. Summing over $t$ keeps only $p\mid x_0$, and so
+$\gamma_{p^\ell}(\langle u\rangle)=p^{-1}\gamma_{p^{\ell-2}}(\langle u\rangle)$. For $\ell=1$, the classical
+evaluation $\sum_{x\bmod p}\exp(2\pi iux^2/p)=\bigl(\tfrac up\bigr)\sum_{x\bmod p}\exp(2\pi ix^2/p)$ holds, and the
+last sum has absolute value $\sqrt p$. Hence
+$\gamma_{p^\ell}(\langle u\rangle)=\bigl(\tfrac up\bigr)^{\ell}\gamma_{p^\ell}(\langle1\rangle)\neq0$ for all
+$\ell\ge0$. A unimodular $H_j$ is diagonalizable over $\Z_p$, so
+$\gamma_{p^\ell}(H_j)=\bigl(\tfrac{\det H_j}p\bigr)^{\ell}\gamma_{p^\ell}(\langle1\rangle)^{r_j}$. In a Jordan
+splitting
+\[
+   \gamma_{p^{j+1}}(H)=\Bigl(\tfrac{\det H_j}{p}\Bigr)\gamma_p(\langle1\rangle)^{r_j}\prod_{i<j}
+   \Bigl(\tfrac{\det H_i}{p}\Bigr)^{j+1-i}\gamma_{p^{j+1-i}}(\langle1\rangle)^{r_i},
+\]
+because the factors with $i>j$ equal $1$. All factors are nonzero. By induction on $j$ the series determines the
+quadratic character of $\det H_j$ whenever $r_j>0$.
+
+These data determine the class. A unimodular $\Z_p$-lattice $U$ of rank $r\ge2$ represents $1$. Indeed, modulo $p$
+a diagonal pair $\langle a,b\rangle$ represents $1$, since the sets $\{ax^2\}$ and $\{1-by^2\}$ each have
+$(p+1)/2$ elements. Every solution modulo $p$ has a unit coordinate, and solving for that coordinate lifts it to
+$\Z_p$ by Hensel's lemma. A vector $v$ with $v^tUv=1$ splits
+$U=\langle1\rangle\perp v^\perp$ with $v^\perp$ unimodular. By induction $U\cong\langle1,\dots,1,\det U\rangle$, and
+$\langle d\rangle\cong\langle d'\rangle$ exactly when $(d/p)=(d'/p)$. So two matrices with the same ranks and the
+same characters $(\det H_j/p)$ are isometric over $\Z_p$; compare \cite[92:1--92:2]{OMeara}.
+\end{proof}
+
+\subsection{The dyadic criterion}
+
+\begin{theorem}\label{s1:thm:criterion}
+Let $H,H'$ be even positive definite integral symmetric $n\times n$ matrices with $\Theta_H=\Theta_{H'}$.
+\begin{enumerate}
+\item $\det H=\det H'$, and $H\cong H'$ over $\Z_p$ for every odd prime $p$.
+\item The marked sites $S$ and the values $h(k)$ for $k\notin S$ coincide.
+\item $H$ and $H'$ lie in one genus if and only if $r_j(H)=r_j(H')$ for all $j\ge0$, that is, if and only if they
+have the same $2$-adic elementary divisors.
+\end{enumerate}
+\end{theorem}
+
+Parts 1 and 2 follow from Lemma~\ref{s1:lem:series}, Lemma~\ref{s1:lem:abs} and Proposition~\ref{s1:prop:odd}. In
+part 3, a genus has one string at $2$ because elementary divisors are invariant under $\GL_n(\Z_2)$. For the
+converse we use the following classification of finite pairings.
+
+\paragraph{The outside input.} A \emph{linking} is a finite abelian group $D$ with a nonsingular symmetric bilinear
+pairing $b:D\times D\to\Q/\Z$ \cite[p.~29]{KK1980}. For a $2$-group $D$ and $\ell\ge1$ Kawauchi and Kojima put $\bar D^\ell=D[2^\ell]$ (the
+subgroup generated by elements of order $2^s$, $s\le\ell$), $\tilde D^\ell=\bar D^\ell/(\bar D^{\ell-1}+2\bar D^{\ell+1})$
+and $\tilde b^\ell([x],[y])=2^{\ell-1}b(x,y)$ (p.~30). Further, $r^\ell=\dim_{\F_2}\tilde D^\ell$ is the number of cyclic
+summands of order $2^\ell$ (p.~31). Definition~1.2 (p.~31) defines the characteristic element $c^\ell\in\tilde D^\ell$ by
+$\tilde b^\ell(c^\ell,x)=\tilde b^\ell(x,x)$. If $c^\ell=0$, then $q_\ell([x])=2^{\ell-1}b(x,x)$ is well defined on
+$D/\bar D^\ell$, and $GS_\ell=\sum_{x\in D/\bar D^\ell}\exp(2\pi i\,q_\ell(x))$ (Section~2, pp.~31--32). Corollary~2.1
+(p.~32) says that $GS_\ell\neq0$. Definition~2.1 (p.~33) sets $\sigma_\ell=\arg GS_\ell\in\Z/8$ (in units of
+$2\pi/8$) if $c^\ell=0$, and $\sigma_\ell=\infty$ otherwise. \textbf{Theorem~4.1} (p.~36): two linkings are
+isomorphic if and only if $r^\ell_p$, $\chi^\ell_{p'}$ and $\sigma_\ell$ agree for all primes $p$, odd primes $p'$ and
+$\ell\ge1$. For $2$-groups the characters $\chi_{p'}$ at odd primes are vacuous.
+
+Let $E=\max\{j:r_j>0\}$ and fix $N\ge E+3$. Put
+\[
+  K_H=\{x\in(\Z/2^N)^n:\ Hx\equiv0\ (2^N)\},\qquad D_H=(\Z/2^N)^n/K_H,\qquad b_H(x,y)=x^tHy/2^N\bmod 1.
+\]
+Then $b_H$ is well defined and nonsingular, because $b_H(x,\cdot)=0$ exactly when $x\in K_H$. A Smith form over $\Z$
+shows $D_H\cong\bigoplus_j(\Z/2^{N-j})^{r_j}$, so $r^\ell(D_H)=r_{N-\ell}(H)$. This uses $N>E$.
+
+\begin{lemma}[translation]\label{s1:lem:translation}
+For $1\le\ell\le N+1$,
+\[
+  \sum_{x\in D_H}\exp\bigl(2\pi i\,2^{\ell-1}b_H(x,x)\bigr)=|D_H|\,\gamma_{2^{N-\ell+1}}(H),
+\]
+and the left side is $0$ if $c^\ell\neq0$ and $|D_H[2^\ell]|\,GS_\ell\neq0$ if $c^\ell=0$. Hence
+$\sigma_\ell(b_H)=\infty$ exactly when $\gamma_{2^{N-\ell+1}}(H)=0$, which by Lemma~\ref{s1:lem:abs} means
+$N-\ell\in S$. Otherwise $\exp(2\pi i\sigma_\ell/8)$ is the phase of $\gamma_{2^{N-\ell+1}}(H)$. For $\ell>N$ the sum is
+$|D_H|$ and $\sigma_\ell=0$.
+\end{lemma}
+
+\begin{proof}
+For $k\in K_H$ we have $(x+k)^tH(x+k)=x^tHx+2x^tHk+k^tHk$, where $2x^tHk\in2^{N+1}\Z$ and $k^tHk=k^t(Hk)\in2^N\Z$.
+So for $\ell\ge1$ the summand is well defined on $D_H$, and the sum equals
+$|K_H|^{-1}\sum_{x\bmod 2^N}\exp(2\pi i\,x^tHx/2^{N-\ell+1})$. The summand depends only on $x\bmod 2^{N-\ell+1}$, so
+this is $|K_H|^{-1}2^{Nn}\gamma_{2^{N-\ell+1}}(H)=|D_H|\gamma_{2^{N-\ell+1}}(H)$.
+
+For the second statement, let $x_0\in D[2^\ell]$. The cross term $2^\ell b(x,x_0)=b(x,2^\ell x_0)$ vanishes, so
+$2^{\ell-1}b(x+x_0,x+x_0)=2^{\ell-1}b(x,x)+\chi(x_0)$ with $\chi(x_0)=2^{\ell-1}b(x_0,x_0)$. The same vanishing shows
+that $\chi$ is additive on $D[2^\ell]$. It kills $\bar D^{\ell-1}$, since $2^{\ell-1}b(y,y)=b(2^{\ell-1}y,y)$. It
+kills $2\bar D^{\ell+1}$, since $2^{\ell-1}b(2y,2y)=b(2^{\ell+1}y,y)$. So $\chi$ is the character
+$\tilde b^\ell(\cdot,\cdot)$ on the diagonal of $\tilde D^\ell$, that is, $\chi=\tilde b^\ell(c^\ell,\cdot)$. It is
+trivial if and only if $c^\ell=0$, because $\tilde b^\ell$ is nonsingular (p.~31). Summing first over each coset
+of $D[2^\ell]$ gives $0$ when $\chi\neq1$, and $|D[2^\ell]|\sum_{D/D[2^\ell]}\exp(2\pi i\,q_\ell)$ when $\chi=1$. For
+$\ell>N$ every summand is $1$.
+\end{proof}
+
+\begin{lemma}[lift]\label{s1:lem:lift}
+Let $N\ge E+3$, where $E$ is the top scale common to $H$ and $H'$. An isomorphism $f:(D_H,b_H)\to(D_{H'},b_{H'})$ gives
+$W\in\GL_n(\Z_2)$ with $W^tH'W=H$.
+\end{lemma}
+
+\begin{proof}
+Let $\varepsilon_i$ be the class of the $i$-th unit vector in $D_H$, and choose $u_i\in\Z^n$ representing
+$f(\varepsilon_i)$. With $U=(u_1,\dots,u_n)$, the identity $b_{H'}(f\varepsilon_i,f\varepsilon_j)=b_H(\varepsilon_i,\varepsilon_j)$
+reads $U^tH'U\equiv H\pmod{2^N}$. Since $N>E$, the Smith form shows $K_H\subseteq2(\Z/2^N)^n$, and likewise for
+$H'$. So $D_H/2D_H$ and $D_{H'}/2D_{H'}$ are both $(\Z/2)^n$, and $U\bmod2$ induces the isomorphism $f\bmod 2$
+between them. Thus $\det U$ is odd and $U\in\GL_n(\Z_2)$.
+
+Write $U^tH'U=H+2^NT$ with $T$ integral symmetric and put $P=2^NH^{-1}T$. Since $2^EH^{-1}$ is integral over
+$\Z_2$, $P\equiv0\pmod{2^{N-E}}$, so $P\equiv0\pmod 8$. Since $HP=2^NT$ is symmetric, $P^tH=HP$. The binomial
+coefficients satisfy $\binom{-1/2}{i}=(-4)^{-i}\binom{2i}{i}$, of valuation at least $-2i$. Hence
+$V=\sum_{i\ge0}\binom{-1/2}{i}P^i$ converges in $M_n(\Z_2)$, the $i$-th term having valuation at least $i$. Also
+$V\equiv I\pmod2$, $V$ commutes with $P$, $V^2=(I+P)^{-1}$ and $HV=V^tH$. Therefore
+$V^t(H+2^NT)V=HV(I+P)V=H(I+P)V^2=H$, and $W=UV$ satisfies $W^tH'W=H$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{s1:thm:criterion}, part 3]
+Suppose $r_j(H)=r_j(H')$ for all $j$. Then $E$ is common and $D_H\cong D_{H'}$ as groups, with equal ranks $r^\ell$. By
+Lemma~\ref{s1:lem:series}, $\gamma_{2^m}(H)=\gamma_{2^m}(H')$ for all $m$. So Lemma~\ref{s1:lem:translation} gives
+$\sigma_\ell(b_H)=\sigma_\ell(b_{H'})$ for all $\ell\ge1$. By \cite[Theorem~4.1]{KK1980} the linkings are
+isomorphic, and Lemma~\ref{s1:lem:lift} gives $H\cong H'$ over $\Z_2$. With part~1 and the real place, $H$ and $H'$
+lie in one genus.
+\end{proof}
+
+\begin{remark}[the truncation exponent]\label{s1:rem:trunc}
+The condition $N\ge E+3$ is used only in Lemma~\ref{s1:lem:lift}, and it cannot be lowered to $E+2$ there.
+Lemma~\ref{s1:lem:lift} does not use evenness, so take $H=\langle1\rangle$ and $H'=\langle5\rangle$ over $\Z_2$, with
+$E=0$. On $\Z/2^N$ the pairings $xy/2^N$ and $5xy/2^N$ are isomorphic for $N=1,2$, since $5\equiv1\pmod4$. They are
+not isomorphic for $N=3$, because $5a^2\equiv1\pmod8$ has no solution. Yet $\langle1\rangle\not\cong\langle5\rangle$
+over $\Z_2$. The series separates them through $\gamma_8$: the sums $\sum_{x\bmod8}e^{2\pi iux^2/8}$ equal
+$4e^{2\pi iu/8}$. The even pair $\langle2\rangle,\langle10\rangle$ behaves the same way with $E=1$: the pairings
+agree for $N=2,3$ and differ for $N=4$.
+\end{remark}
+
+\begin{example}[information lost at a marked site]\label{s1:ex:lost}
+Over $\Z_2$ let $\mathrm{H}=\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$, and compare
+\[
+  H_a=2\langle1,1,1,3,3\rangle\quad(\text{string }(0,5,0)),\qquad
+  H_b=\mathrm{H}\perp2\langle1\rangle\perp4\mathrm{H}\quad(\text{string }(2,1,2)).
+\]
+Both have $S=\{1\}$, determinant valuation $5$ and determinant unit $1$ modulo squares ($9$ and $(-1)\cdot1\cdot(-1)$). The
+closed forms $\gamma_{2^k}(\langle u\rangle)=0,\ \tfrac{1+i^u}{2},\ \tfrac{\zeta^u}{2}$ for $k=1,2,3$, the recursion
+$\gamma_{2^k}=\tfrac12\gamma_{2^{k-2}}$ for $k\ge4$, and $\gamma_{2^k}(\mathrm{H})=2^{1-k}$ (with $\zeta=e^{2\pi i/8}$)
+give, for both,
+\[
+\begin{array}{c|ccccccc}
+k&0&1&2&3&4&5&6\\\hline
+\gamma_{2^k}&1&1&0&\frac{1+i}{8}&\frac{\zeta}{32}&\frac{1+i}{256}&\frac{\zeta}{1024}
+\end{array}
+\]
+The same recursion gives equality for all $k$. The functions $h$ are $(0,0,5,10,15,\dots)$ for $H_a$ and
+$(0,2,5,10,15,\dots)$ for $H_b$. They differ only at the marked site $1$, where Lemma~\ref{s1:lem:abs} sees
+$\gamma_4=0$. The units matter. With $H_a=2\langle1,1,1,1,1\rangle$ one gets
+$\gamma_8=\bigl(\tfrac{1+i}{2}\bigr)^5=-\tfrac{1+i}{8}$ instead. So the series separates that lattice from $H_b$.
+\end{example}
+
+\begin{remark}[two attempted breaks]\label{s1:rem:breaks}
+(i) An even constituent of positive rank opens no gap. Whatever the even constituents are, the values of $h$ that
+the series does not see are exactly those at marked sites. In $H_b$ the planes at scales $0$ and $2$ change $h(1)$
+from $0$ to $2$, and $1$ is a marked site. In Lemma~\ref{s1:lem:translation} an even constituent of scale $j$ gives
+a summand of order $2^{N-j}$ on which $\chi$ is trivial at $\ell=N-j$. Nothing in the proof assumes that the
+constituents are odd.
+
+(ii) A common scaling by $2$ replaces $H$ by $2H$ and $\Theta_H(q)$ by $\Theta_H(q^2)$. It shifts strings, $S$, $h$
+and the indices of $\gamma$ by one, and it changes neither the criterion nor any count below. Mixing $G$ and $2G'$
+from two conventions compares different series and is an error. The genus relation commutes with common scaling.
+\end{remark}
+
+\providecommand{\Z}{\mathbb Z}
+
+\section{Finite upper bounds through rank nine}\label{s2:sec:bounds}
+
+\subsection{Strings with one datum}
+Fix a set $S\subset\{1,2,3,\dots\}$; by \S\ref{s1:sec:jordan}, $0\notin S$ for even $H$. A \emph{string for $S$} is a
+finitely supported sequence $r=(r_j)_{j\ge0}$ of integers with $r_j\ge1$ for $j\in S$ and $r_j\in\{0,2,4,\dots\}$ for
+$j\notin S$. Its \emph{datum} is
+\[
+   \bigl(S,\ n=\textstyle\sum_jr_j,\ v=\sum_j jr_j,\ (h_r(k))_{k\ge0,\,k\notin S}\bigr),\qquad
+   h_r(k)=\sum_{j<k}(k-j)r_j .
+\]
+The dyadic string of an even lattice $H$, with its marked set, is a string for $S$, and $v=v_2(\det H)$
+(\S\ref{s1:sec:jordan}). Theorem~\ref{s1:thm:criterion} therefore gives the following.
+
+\begin{corollary}\label{s2:cor:strings}
+Lattices with one theta series meet at most as many genera as there are strings with their common datum.
+Hence $g(n)\le L(n)$, where $L(n)$ is the largest number of strings sharing one datum with $\sum_jr_j=n$.
+\end{corollary}
+
+\subsection{Localization}
+A \emph{cluster} of $S$ is a maximal subset $C\subseteq S$ whose consecutive elements differ by $1$ or $2$. Its
+\emph{enlarged interval} is $\hat C=[\min C-1,\max C+1]$. A position $u\in\hat C\setminus C$ with
+$\min C<u<\max C$ is an \emph{unmarked internal position}; it lies between two sites at distance $2$. For a string
+$r$ and a cluster $C$ the \emph{local key} is
+\[
+  \kappa_C(r)=\Bigl(\textstyle\sum_{j\in\hat C}r_j,\ \sum_{j\in\hat C}jr_j,\ \bigl(h_{r,C}(u)\bigr)_{u}\Bigr),
+  \qquad h_{r,C}(u)=\sum_{j\in\hat C,\,j<u}(u-j)r_j ,
+\]
+with $u$ running over the unmarked internal positions of $C$.
+
+\begin{lemma}[localization]\label{s2:lem:local}
+Let $r$ be a string for $S$ with datum $\mathcal D$.
+\begin{enumerate}
+\item The enlarged intervals of distinct clusters are disjoint and lie in $[0,\infty)$.
+\item A string $s$ for $S$ has datum $\mathcal D$ if and only if $s_j=r_j$ for every $j$ outside all enlarged
+intervals and $\kappa_C(s)=\kappa_C(r)$ for every cluster $C$.
+\item Consequently the number of strings with datum $\mathcal D$ is $\prod_C N(C,\kappa_C(r))$, where $N(C,\kappa)$
+is the number of sequences on $\hat C$ with entries $\ge1$ on $C$ and even entries $\ge0$ on $\hat C\setminus C$ whose
+local key is $\kappa$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Sites of different clusters are at distance at least $3$, so $\max C+1<\min C'-1$ when $C$ lies to the left of
+$C'$. Since $\min S\ge1$, every $\hat C$ starts at a scale $\ge0$.
+
+(2), necessity. Let $s$ have datum $\mathcal D$ and put $\delta=h_s-h_r$, extended by $0$ to negative arguments.
+Then $\delta(k)=0$ for every $k\notin S$, and $d=s-r$ satisfies $d_j=\delta(j+1)-2\delta(j)+\delta(j-1)$ for all $j$.
+If $j$ lies outside every $\hat C$, then $j-1,j,j+1\notin S$ and $d_j=0$. For a cluster $C$ with $a=\min C$ and
+$b=\max C$, the positions $a-2,a-1,b+1,b+2$ are not in $S$ (or are negative), so $\delta$ vanishes there. With
+$F(j)=j\delta(j+1)-(j+1)\delta(j)$ one checks $F(j)-F(j-1)=jd_j$, and also
+$\sum_{j=a-1}^{b+1}d_j=[\delta(b+2)-\delta(b+1)]-[\delta(a-1)-\delta(a-2)]$. Hence
+\[
+  \sum_{j\in\hat C}d_j=0,\qquad \sum_{j\in\hat C}jd_j=F(b+1)-F(a-2)=0 .
+\]
+So mass and moment of each enlarged interval agree. For $u\in\hat C$,
+\[
+  h_s(u)-h_r(u)=\sum_{j<a-1}(u-j)d_j+\bigl(h_{s,C}(u)-h_{r,C}(u)\bigr),
+\]
+and the first sum vanishes: $d$ is supported on the earlier intervals, and each contributes
+$u\cdot0-0$ by the identities just proved. At an unmarked internal $u$ we have $\delta(u)=0$, so the local values agree.
+Thus $\kappa_C(s)=\kappa_C(r)$.
+
+(2), sufficiency. Let $s$ agree with $r$ outside the intervals and have the same local keys. Then $s$ is a string
+for $S$, with the same $n$ and $v$ because masses and moments agree interval by interval. Let $k\notin S$. The
+difference $h_s(k)-h_r(k)=\sum_{j<k}(k-j)d_j$ receives $k\cdot0-0$ from every interval lying entirely below $k$. If
+$k\in\hat C$, then $k$ is $\min C-1$ (no further term), or $\max C+1$, or an unmarked internal position. In the second
+case the term is $\sum_{j\in\hat C}(\max C+1-j)d_j=0$. In the third case the term vanishes by the equality of local
+keys. So $h_s(k)=h_r(k)$ for all $k\notin S$.
+
+(3) By (2) the strings with datum $\mathcal D$ are obtained by choosing, independently for each cluster, a
+sequence on $\hat C$ with the key $\kappa_C(r)$. Translating $\hat C$ changes the moment by a constant multiple of
+the fixed mass and the internal values by constants, so $N$ depends only on the shape of $C$ and the key.
+\end{proof}
+
+\paragraph{The cases.} If $S=\emptyset$, then $h(k)$ is known for all $k$, so $r_k=h(k+1)-2h(k)+h(k-1)$ and
+exactly one string has the datum. Adjacent sites (gap $1$) leave no position between them, so the only conditions
+there are the two positive ranks. A missing internal site (gap $2$) leaves an unmarked internal position $u$. Its
+rank must be even, and its value $h(u)$ is known and enters the key. It cannot be omitted. With sites $\{1,3\}$, the
+strings $(0,1,2,1,0)$ and $(0,2,0,2,0)$ have the same mass $4$ and moment $8$ but $h(2)=1$ and $2$. A count that
+forgets $h(u)$ would report an ambiguity in rank four. Disjoint clusters (gap $\ge3$) multiply by
+Lemma~\ref{s2:lem:local}(3).
+
+\paragraph{The left edge.} In the convention of \S\ref{s1:sec:conv} every enlarged interval lies in $[0,\infty)$.
+Its left end is an actual scale, whose rank is any even number $\ge0$, so nothing is padded. A reader who works with
+an integral Gram $G$ and exponent $G[x]$ (here $H=2G$) may meet a site at scale $0$ of $G$. The left end of its
+interval is then scale $-1$, whose rank must be $0$. Counting that position with any even rank counts a superset of
+each group. So $N(C,\kappa)$ remains an upper bound, and enlarging at the left edge is safe. In the even convention this
+restriction reads $r_0(H)=0$, which holds exactly when $H/2$ is integral. It is extra information, not an assumption
+of the bound.
+
+\subsection{The first ambiguity}
+\begin{lemma}\label{s2:lem:five}
+Let $r\neq s$ be sequences on one enlarged interval $\hat C$ with the same local key, and let $m$ be their mass. Then
+$m\ge5$. If $m=5$, then either $C=\{a\}$ and $\{r,s\}=\{(0,5,0),(2,1,2)\}$ on $(a-1,a,a+1)$, or $C=\{a-1,a,a+1\}$ and
+$\{r,s\}=\{(0,1,3,1,0),(0,2,1,2,0)\}$ on $(a-2,\dots,a+2)$. In both cases the key has exactly these two sequences.
+\end{lemma}
+
+\begin{proof}
+Let $\delta=h_s-h_r$, computed on $\hat C$ and extended by $0$. It is supported in $C$, and it is nonzero because $r\ne
+s$. Put $d=s-r$. Let $p$ and $q$ be the least and largest points of the support of $\delta$. Then $d_{p-1}=\delta(p)$,
+$d_{q+1}=\delta(q)$, and $d$ vanishes outside $[p-1,q+1]$. Let $t=\sum_jd_j^+=\sum_jd_j^-$.
+
+(a) $t\le m-|C|$, because $\sum_j\min(r_j,s_j)=m-t$ and both entries are $\ge1$ on $C$.
+
+(b) $1\le|\delta(p)|\le t-1$, and likewise for $\delta(q)$. Indeed, if $d_{p-1}=\delta(p)\ge t$, the whole positive
+part of $d$ sits at $p-1$, the left end of its support, and then $\sum_j(j-p+1)d_j<0$. This contradicts the equal
+moments; the other signs and the right end are symmetric. In particular $t\ge2$.
+
+(c) If $p-1\notin C$, then $d_{p-1}$ is a difference of even ranks, so $|\delta(p)|\ge2$. Likewise for $q+1$.
+
+\emph{Case $p=q$.} Here $d=\delta(p)(1,-2,1)$ on $(p-1,p,p+1)$ and $t=2|\delta(p)|$. If $p-1$ or $p+1$ is not in
+$C$, then $|\delta(p)|\ge2$ by (c). So $t\ge4$ and $m\ge5$ by (a). Equality forces $C=\{p\}$ and a common part of
+one unit at $p$, giving $(0,5,0)$ and $(2,1,2)$. If $p\pm1\in C$, then $|C|\ge3$, $t\ge2$ and $m\ge5$. Equality forces
+$C=\{p-1,p,p+1\}$, $|\delta(p)|=1$ and a common part of one unit at each site, giving $(0,1,3,1,0)$ and
+$(0,2,1,2,0)$.
+
+\emph{Case $p<q$.} Now $p,q\in C$. If $p-1,q+1\in C$, then $|C|\ge4$ and $t\le m-4$, so $m\ge6$ by (b). If exactly
+one of them lies in $C$, say $q+1\notin C$, then $|C|\ge3$ and $|\delta(q)|\ge2$, so $t\ge3$ and $m\ge6$. If neither
+lies in $C$, then $|\delta(p)|,|\delta(q)|\ge2$. With equal signs $d_{p-1}$ and $d_{q+1}$ have the same sign, so $t\ge4$
+and $m\ge6$. With opposite signs, say $\delta(p)\ge2$ and $\delta(q)\le-2$, consider $D(j)=\delta(j)-\delta(j-1)$, so
+that $d_j=D(j+1)-D(j)$. It starts at $D(p-1)=0$, has $D(p)\ge2$ and $D(q+1)=-\delta(q)\ge2$, sums to $0$ over
+$[p,q+1]$, and ends at $D(q+2)=0$. So it dips to some value $\le-1$ in between. Its total positive variation $t$ is
+then at least $2+3$, and $m\ge7$.
+
+So $m\ge5$, and at $m=5$ only the two displayed pairs occur. A third sequence $w$ with the same key would form such a
+pair with both $r$ and $s$, hence $w\in\{r,s\}$: for example $(0,5,0)-(2,-4,2)$ has a negative entry.
+\end{proof}
+
+These are the rows A and B of the author's earlier internal notes, translated by one scale (\S\ref{s1:sec:conv}).
+
+\subsection{The finite table}
+\begin{proposition}\label{s2:prop:table}
+Let $N_{\max}(m)$ be the largest $N(C,\kappa)$ over all clusters and keys of mass $m$. Then
+\[
+\begin{array}{c|ccccccccc}
+m&1&2&3&4&5&6&7&8&9\\\hline
+\text{sequences}&1&3&11&34&108&336&1049&3267&10179\\
+N_{\max}(m)&1&1&1&1&2&2&4&6&9\\
+\text{keys attaining it}&1&3&11&34&2&16&1&1&1
+\end{array}
+\]
+For $m=7,8,9$ the maximizing key is unique. Its sites are $\{1,2,3\}$, $\{1,\dots,4\}$, $\{1,\dots,5\}$ (first site
+translated to $1$), its moment is $14$, $20$, $27$, and its sequences are
+\begin{align*}
+m=7:&\ 01510,\ 02320,\ 03130,\ 21112;\\
+m=8:&\ 013310,\ 014120,\ 021410,\ 022220,\ 031130,\ 211112;\\
+m=9:&\ 0115110,\ 0123210,\ 0131310,\ 0132120,\ 0212310,\ 0213120,\ 0221220,\ 0311130,\ 2111112.
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+By translation the first site is $1$ and the positions are $0,\dots,L+1$, where $L$ is the last site. Every site
+carries rank $\ge1$, so a key of mass $m$ has at most $m$ sites. So there are $2^m-1$ gap strings in
+$\{1,2\}^{k-1}$, $k\le m$ ($511$ for $m=9$), and finitely many sequences for each. The table is the result of listing them all and
+grouping them by key. This is computer-assisted. For $m\le5$, Lemma~\ref{s2:lem:five} gives the result by hand. The
+groups displayed for $m=7,8,9$ can be checked by hand to share their key. That no key is larger needs the complete
+list. It was computed by two independent programs within this work, which agree key by key: a recursive listing and a
+dynamic programme over positions. A third program, written earlier and separately, expands a multigraded series
+and gives the same totals, maxima and maximizing groups. A count without clusters checks the localization. It takes
+every string on the scales $0,\dots,9$ of total rank at most $10$, with every admissible marked set inside
+$\{1,\dots,8\}$, and groups them by the full datum. On all $218{,}121$ data it finds the product of
+Lemma~\ref{s2:lem:local}(3).
+\end{proof}
+
+\begin{theorem}\label{s2:thm:bounds}
+$L(n)=1,1,1,1,2,2,4,6,9$ for $n=1,\dots,9$. Hence $g(n)\le1$ for $n\le4$, $g(5),g(6)\le2$, $g(7)\le4$, $g(8)\le6$
+and $g(9)\le9$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{s2:lem:local}(3) the number of strings with one datum is a product of local counts $N(C,\kappa)$ whose
+masses add up to at most $n$. By Proposition~\ref{s2:prop:table}, $N(C,\kappa)=1$ whenever the mass is at most $4$.
+So for $n\le9$ at most one factor exceeds $1$, because two such factors need total mass at least $10$. Since
+$N_{\max}$ is nondecreasing on $1,\dots,9$, the product is at most $N_{\max}(n)$. A single cluster of mass $n$ with a
+maximizing key, and no other ranks, attains it. Corollary~\ref{s2:cor:strings} gives the bounds for $g$.
+\end{proof}
+\begin{remark}[one residue distribution, nine different series]\label{s2:rem:ceiling}
+Here are nine explicit lattices that realize the ambiguity of the upper bound. For \emph{every}
+modulus $m$ and residue $t$ they have the same number of vectors $x\bmod m$ with $e(x)\equiv t\bmod m$.
+Yet even the coefficients through degree seven distinguish their nine theta series.
+
+Read each of the first eight strings for $m=9$ in Proposition~\ref{s2:prop:table} as ranks
+$r_0,\ldots,r_6$. Take a diagonal Gram matrix with $r_j$ entries $2^j$, then multiply its two
+smallest entries by $7$ each. For the ninth string take
+\[
+  P\perp\langle 2,4,8,16,32\rangle\perp 64P,\qquad
+  P=\begin{pmatrix}2&1\\1&4\end{pmatrix}.
+\]
+All nine matrices are even, of determinant $2^{27}7^2$, and their dyadic elementary divisors distinguish
+their genera. At odd primes other than $7$ they are unimodular of the same determinant. At $7$,
+$P$ diagonalizes to $\langle2,7/2\rangle$. Since $2$ is a square in $\Z_7^\times$, all nine
+have the same two lines of scale $7$ and the same unimodular part up to isometry.
+
+At $2$, $P$ is a hyperbolic plane. Indeed $x^2+x+2$ has a simple root modulo $2$,
+so it has a root in $\Z_2$. This gives a primitive isotropic vector $(x,1)$.
+Choose a second vector pairing to $1$ with it and subtract half the second vector's norm
+times the first to make it isotropic as well. Thus the two binary blocks contribute positive
+real Gauss averages. For all nine lattices $\gamma_2=1$, and $\gamma_{2^{k+1}}=0$ for $1\le k\le5$
+by the odd constituents. For $k\ge6$ the squared magnitude is $2^{-(9k-27)}$
+by Lemma~\ref{s1:lem:abs}. Put $\zeta=\exp(2\pi i/8)$. At modulus $2^\ell$ with $\ell\ge2$,
+the unary units $1,7$ give phases $\zeta,\zeta^{-1}$ respectively. This follows directly at
+$\ell=2,3$. For $\ell\ge4$ the odd terms cancel by translation through $2^{\ell-2}$ and the even
+terms give half the normalized average two levels earlier. After removing powers of two all
+nine phases are therefore $\zeta^5$, from seven positive and two negative exponents of $\zeta$
+or from five positive ones.
+
+These averages for $H[x]=2e(x)$ give the averages for every additive character of $e(x)$
+at powers of two. Reduce the conductor first, then apply the Galois automorphism given by
+the odd numerator. Finite Fourier inversion and the Chinese remainder theorem give the asserted
+counts for every $m$.
+
+For comparison, the coefficients of $q^1,\ldots,q^7$ are as follows.
+\[
+\begin{array}{c|rrrrrrr}
+\text{string}&1&2&3&4&5&6&7\\\hline
+0115110&0&0&0&10&0&0&2\\
+0123210&0&2&0&6&0&12&2\\
+0131310&0&4&0&6&0&8&2\\
+0132120&0&4&0&8&0&16&2\\
+0212310&0&2&0&4&0&8&4\\
+0213120&0&2&0&6&0&12&4\\
+0221220&0&4&0&6&0&8&4\\
+0311130&2&2&4&4&4&8&12\\
+2111112&4&10&16&26&40&44&66
+\end{array}
+\]
+To reproduce the table, multiply the series of the individual blocks modulo $q^8$.
+The box $[-3,3]$ in each coordinate suffices since $x^2+xy+2y^2\ge(x^2+y^2)/2$.
+These representatives show exactly where residue counts alone fall short. They do not decide
+whether other representatives could share a series.
+\end{remark}
+
+\section{Examples in ranks five to eight}\label{lf:sec:lower}
+
+Throughout this section a lattice is an even positive definite integral matrix $H$ on $\Z^n$, its exponent is
+$e(x)=x^{t}Hx/2$, and $\Theta_H=\sum_{x\in\Z^n}q^{e(x)}=\sum_{t\ge0}a_H(t)q^t$. Counts include the origin and both
+signs, and ``through $T$'' means the exponents $0,1,\dots,T$. As in Section~\ref{s1:sec:local}, $r_j(H)$ is the number
+of invariant factors of $H$ of $2$-adic valuation exactly $j$, listed from $j=0$. The lower bounds use only the easy
+direction of Theorem~\ref{s1:thm:criterion}.
+
+\begin{lemma}[separation at two]\label{lf:lem:sep}
+If $H$ and $H'$ lie in one genus, then they have the same invariant factors over $\Z_2$. In particular
+$r_j(H)=r_j(H')$ for every $j$.
+\end{lemma}
+
+\begin{proof}
+One genus gives $U\in\GL_n(\Z_2)$ with $U^{t}HU=H'$. Over the principal ideal ring $\Z_2$ the elementary divisors are
+unchanged by multiplication on either side by invertible matrices. The Smith form of $H$ over $\Z$, read in $\Z_2$, has
+the odd parts of its factors as units, so its $2$-adic valuations are the elementary divisors over $\Z_2$.
+\end{proof}
+
+So two lattices with different strings $(r_0,r_1,\dots)$ lie in different genera.
+
+\subsection{Rank five: two sign patterns}\label{lf:sec:five}
+
+Use coordinates $v=(x_1,x_2,x_3,x_4,z)\in\Z^5$. For $i\in\{2,3\}$ and $\{i,j,k\}=\{2,3,4\}$ let $L_i$ be the set of
+$v$ with
+\begin{gather*}
+ x_1\equiv x_2\equiv x_3\equiv x_4 \pmod 4,\qquad z\equiv x_1\pmod 2,\\
+ \lambda_i(v):=x_1+x_i-x_j-x_k-4(x_1-z)\equiv 0\pmod{16}.
+\end{gather*}
+Membership depends only on $v$ modulo $16$; exactly $2048$ of the $16^5$ classes lie in $L_i$, so
+$[\Z^5:L_i]=512$. For $c\in\{1,3\}$ put
+\[
+ Q_c(v)=\bigl(x_1^2+x_2^2+3x_3^2+7x_4^2+4cz^2\bigr)/8 .
+\]
+It is integral on $L_i$. Let $G^{(c)}_i$ be its Gram matrix ($G^{(c)}_i[x]=Q_c(v)$) and $H=2G^{(c)}_i$, so $e=Q_c$.
+
+\begin{lemma}[sign bijection]\label{lf:lem:sign}
+Define $\phi:\Z^5\to\Z^5$ by
+\[
+ \phi(v)=\begin{cases}
+ (x_1,-x_2,-x_3,x_4,z) & \text{if } x_1 \text{ is even},\\
+ (x_1,x_2,x_3,x_4,-z) & \text{if } x_1 \text{ is odd and } x_3-x_2\equiv4\pmod 8,\\
+ v & \text{otherwise.}
+ \end{cases}
+\]
+Then $\phi\circ\phi$ is the identity and $\phi(L_2)=L_3$. Hence, for every positive definite diagonal form
+$D(v)=\sum_t w_tv_t^2$, the restrictions of $D$ to $L_2$ and to $L_3$ have the same theta series in every degree.
+\end{lemma}
+
+\begin{proof}
+The map changes signs only, and the case it applies is decided by $x_1$ modulo $2$ and $x_3-x_2$ modulo $8$, which it
+does not change. So $\phi\circ\phi=\mathrm{id}$, and $\phi$ preserves each $|v_t|$, hence $D$. The first two
+congruences are preserved: if $x_1$ is even then $x_2,x_3$ are even and $-x_t\equiv x_t\pmod 4$ for $t=2,3$; if
+$x_1$ is odd only $z$ changes, and $-z\equiv z\pmod2$. For the third, $\lambda_2(v)-\lambda_3(v)=2(x_2-x_3)$. If $x_1$
+is even, $\lambda_3(\phi v)=x_1-x_3+x_2-x_4-4(x_1-z)=\lambda_2(v)$. If $x_1$ is odd, then $x_2\equiv x_3\pmod4$, so
+$x_3-x_2\equiv0$ or $4\pmod8$; there are no other residues. In the first case
+$\lambda_2(v)\equiv\lambda_3(v)\pmod{16}$ and $\phi v=v$. In the second, $\lambda_2(v)-\lambda_3(v)\equiv8$ while
+$\lambda_3(\phi v)=\lambda_3(v)-8z\equiv\lambda_3(v)+8\pmod{16}$ because $z$ is odd. In every case
+$\lambda_3(\phi v)\equiv\lambda_2(v)\pmod{16}$, so $v\in L_2$ if and only if $\phi v\in L_3$. Since $\phi$ is a
+bijection, $\phi(L_2)=L_3$.
+\end{proof}
+
+The map is not linear; it only matches vectors of equal norm. A machine check over all $16^5$ residue classes
+confirms the lemma: of the $2048$ classes of $L_2$, $1024$ have $x_1$ even, $512$ fall in the second case and $512$ in
+the third.
+
+\paragraph{A worked example.} The vector $v=(1,1,5,-3,1)$ satisfies the first two congruences and
+$\lambda_2(v)=1+1-5+3-0=0$, so $v\in L_2$; but $\lambda_3(v)=1+5-1+3=8$, so $v\notin L_3$. Here $x_1$ is odd and
+$x_3-x_2=4$, so $\phi(v)=(1,1,5,-3,-1)$, and $\lambda_3(\phi v)=8-4(1+1)=0$. Both vectors have
+$Q_1=(1+1+75+63+4)/8=18$ and $Q_3=152/8=19$.
+
+\paragraph{Gram matrices.} A basis of $L_i$ is given by $x_1=x$, $x_j=x+4m$, $x_k=x+4n$, $z=x+2q$,
+$x_i=x+4(m+n-2q+4f)$ with $j<k$: the five vectors lie in $L_i$ and span a sublattice of index $512$. In this basis
+\begingroup\setlength{\arraycolsep}{2.6pt}\small
+\[
+G_{2}^{(1)}=\begin{pmatrix}
+2 & 2 & 4 & 0 & 2\\
+2 & 8 & 2 & -4 & 8\\
+4 & 2 & 16 & -4 & 8\\
+0 & -4 & -4 & 10 & -16\\
+2 & 8 & 8 & -16 & 32
+\end{pmatrix},\quad
+G_{3}^{(1)}=\begin{pmatrix}
+2 & 2 & 5 & -2 & 6\\
+2 & 8 & 6 & -12 & 24\\
+5 & 6 & 20 & -12 & 24\\
+-2 & -12 & -12 & 26 & -48\\
+6 & 24 & 24 & -48 & 96
+\end{pmatrix}
+\]
+\[
+G_{2}^{(3)}=\begin{pmatrix}
+3 & 2 & 4 & 2 & 2\\
+2 & 8 & 2 & -4 & 8\\
+4 & 2 & 16 & -4 & 8\\
+2 & -4 & -4 & 14 & -16\\
+2 & 8 & 8 & -16 & 32
+\end{pmatrix},\quad
+G_{3}^{(3)}=\begin{pmatrix}
+3 & 2 & 5 & 0 & 6\\
+2 & 8 & 6 & -12 & 24\\
+5 & 6 & 20 & -12 & 24\\
+0 & -12 & -12 & 30 & -48\\
+6 & 24 & 24 & -48 & 96
+\end{pmatrix}
+\]
+\endgroup
+
+Each has first entry $(3+c)/2$, first row continuing $(2,4,c-1,2)$ for $i=2$ and $(2,5,c-3,6)$ for $i=3$, all other
+entries even, and determinant $672c$.
+
+\paragraph{Separation and the two patterns.} Modulo $2$ only the first row and column survive. For $c=1$ the matrix
+$G_2^{(1)}$ vanishes modulo $2$, while $G_3^{(1)}$ keeps the entry $5$ in position $(1,3)$; so $r_1(H)=0$ and $2$. For
+$c=3$, $r_1(H)=1$ and $2$. By Lemma~\ref{lf:lem:sep} each pair consists of two genera. The full invariants are:
+\begin{center}\small% --- begin gen_rank5_invariants.tex (generated) ---
+\begin{tabular}{c|c|l|c|c}
+pair & lattice & invariant factors of $H=2G$ & $(r_0,r_1,r_2,r_3)$ of $H$ & marked sites $S$ of $H$\\ \hline
+A ($c=1$) & $L_2$ & 4, 4, 4, 4, 84 & (0,0,5,0) & $\{2\}$\\
+A ($c=1$) & $L_3$ & 2, 2, 4, 8, 168 & (0,2,1,2) & $\{2\}$\\
+B ($c=3$) & $L_2$ & 2, 4, 4, 12, 168 & (0,1,3,1) & $\{1,2,3\}$\\
+B ($c=3$) & $L_3$ & 2, 2, 4, 24, 168 & (0,2,1,2) & $\{1,2,3\}$\\
+\end{tabular}
+\end{center}
+In elementary terms both patterns move rank between three consecutive scales without changing what the series can see.
+With $h(k)=\sum_{j<k}(k-j)r_j$, the strings $(0,0,5,0)$ and $(0,2,1,2)$ of row A give $h=(0,0,0,5,10)$ and
+$(0,0,2,5,10)$ for $k=0,\dots,4$; the strings $(0,1,3,1)$ and $(0,2,1,2)$ of row B give $(0,0,1,5,10)$ and
+$(0,0,2,5,10)$. Beyond $k=4$ the values agree as well, since both strings of a pair have the same rank and
+determinant. In both rows the two strings differ only in $h(2)$, and $2$ is a marked site of both lattices, where by
+Lemma~\ref{s1:lem:abs} the series does not reveal $h$. Row A has the single marked site $2$; row B has odd
+constituents at all three scales $1,2,3$. By Lemma~\ref{s2:lem:five} these are the only two patterns in rank five, up
+to a translation of the scales.
+
+\begin{proposition}\label{lf:prop:five}
+Both lattices of row B are integrally indecomposable. Hence $g(5)\ge2$ is attained by indecomposable lattices.
+\end{proposition}
+
+\begin{proof}
+In the reduced bases $b_1,\dots,b_5$ below, the Gram matrices of $Q_3$ on $L_2$ and $L_3$ are
+\begingroup\setlength{\arraycolsep}{2.6pt}\small
+\[
+G_{2}'=\begin{pmatrix}
+3 & 0 & -1 & -1 & -1\\
+0 & 4 & 0 & 2 & 2\\
+-1 & 0 & 5 & 1 & -1\\
+-1 & 2 & 1 & 7 & -1\\
+-1 & 2 & -1 & -1 & 9
+\end{pmatrix},\qquad
+G_{3}'=\begin{pmatrix}
+3 & -1 & 1 & -1 & 0\\
+-1 & 4 & 0 & -1 & -1\\
+1 & 0 & 6 & -3 & -1\\
+-1 & -1 & -3 & 7 & 0\\
+0 & -1 & -1 & 0 & 7
+\end{pmatrix}
+\]
+\endgroup
+with $b_1,\dots,b_5$ given in the coordinates $(x,m,n,q,f)$ by
+\[
+\begin{array}{ll}
+L_2: & (1,0,0,0,0),\ (-4,1,1,2,1),\ (-3,1,1,1,0),\ (-1,1,0,0,0),\ (1,-1,0,-1,0)\\
+L_3: & (1,0,0,0,0),\ (-4,0,1,2,1),\ (-2,1,1,1,0),\ (-1,1,0,0,0),\ (5,-2,-1,-3,-1)
+\end{array}
+\]
+
+The common series of row B begins $1+2q^3+2q^4+2q^5+\cdots$. So the minimum is $3$, and since $b_1$, $b_2$ (and, in
+$L_2$, $b_3$) have norms $3$, $4$ (and $5$), the only vectors of these norms are $\pm b_1$, $\pm b_2$ (and $\pm b_3$).
+We apply Lemma~\ref{lf:lem:indec} to the basis. Both graphs of nonzero entries are connected. A basis vector of norm
+below $6=2\cdot3$ is not a sum of two nonzero orthogonal vectors; for the others, a splitting $b=u+w$ needs
+$Q_3(u)+Q_3(w)=Q_3(b)$ with both terms at least $3$. In $L_2$: for $b_4$ (norm $7$) the norms are $3$ and $4$, so
+$b_4=\pm b_1\pm b_2$, which is false; for $b_5$ (norm $9$) they are $4,5$, giving $b_5=\pm b_2\pm b_3$, false, or
+$3,6$, giving $u=\varepsilon b_1$ with $\varepsilon=\pm1$, and then $b(u,b_5-u)=-\varepsilon-3\neq0$. In $L_3$: for
+$b_3$ (norm $6$) both parts would be $\pm b_1$, so $b_3\in\{0,\pm2b_1\}$, false; for $b_4$ and $b_5$ (norm $7$) the
+parts are $\pm b_1$ and $\pm b_2$, false again.
+\end{proof}
+
+In row A the lattice $L_3$ also passes this test (with a finite search over the short vectors), but $L_2$ splits: the
+vector $(1,1,1,1,1)$ of norm $2$ is orthogonal to a complement $K$ of rank four, so that, in Gram matrices of $Q_1$,
+$L_2\cong[2]\perp K$ with
+\[
+K=\begin{pmatrix}
+4 & 0 & 0 & 2\\
+0 & 4 & 2 & 0\\
+0 & 2 & 6 & 2\\
+2 & 0 & 2 & 6
+\end{pmatrix},\qquad \det K=336\]
+
+
+\subsection{Rank six: a common line}\label{lf:sec:six}
+
+Adjoin the same line of norm one to both lattices of a pair: pass to $G\oplus[1]$, that is $H\oplus[2]$. The series of
+an orthogonal sum is the product of the series, so both series become $\Theta_{H}\cdot\sum_{y\in\Z}q^{y^2}$ and
+remain equal in every degree. Over $\Z_2$ the elementary divisors of $H\oplus[2]$ are those of $H$ together with one more
+$2$; the two multisets differed before, so they differ after. The strings are $(0,1,5,0)$ and $(0,3,1,2)$ for row A,
+$(0,2,3,1)$ and $(0,3,1,2)$ for row B. This gives $g(6)\ge2$. These rank-six lattices are decomposable by
+construction, and no indecomposable example in rank six is claimed.
+
+\subsection{Rank seven: four genera}\label{lf:sec:seven}
+
+The four matrices (each lattice is all of $\Z^7$ in the displayed basis) are
+\begingroup\setlength{\arraycolsep}{2.4pt}\footnotesize
+\[
+M_{1}=\begin{pmatrix}
+6 & -2 & 2 & 2 & -2 & 2 & 2\\
+-2 & 6 & -2 & 2 & 2 & -2 & -2\\
+2 & -2 & 6 & -2 & -2 & 2 & 2\\
+2 & 2 & -2 & 10 & -2 & 2 & 2\\
+-2 & 2 & -2 & -2 & 10 & 2 & -2\\
+2 & -2 & 2 & 2 & 2 & 10 & 2\\
+2 & -2 & 2 & 2 & -2 & 2 & 10
+\end{pmatrix},\quad
+M_{2}=\begin{pmatrix}
+6 & -2 & -2 & 0 & -2 & 2 & 2\\
+-2 & 6 & -2 & 0 & 2 & -2 & 2\\
+-2 & -2 & 8 & 2 & 2 & -2 & -4\\
+0 & 0 & 2 & 6 & 0 & 0 & -2\\
+-2 & 2 & 2 & 0 & 10 & 2 & -2\\
+2 & -2 & -2 & 0 & 2 & 10 & 2\\
+2 & 2 & -4 & -2 & -2 & 2 & 12
+\end{pmatrix}
+\]
+\[
+M_{3}=\begin{pmatrix}
+6 & -2 & 0 & 2 & 2 & -2 & -2\\
+-2 & 6 & 2 & 0 & 2 & 2 & 0\\
+0 & 2 & 6 & 2 & 0 & -2 & 2\\
+2 & 0 & 2 & 8 & 2 & 0 & 0\\
+2 & 2 & 0 & 2 & 10 & -2 & 2\\
+-2 & 2 & -2 & 0 & -2 & 10 & -4\\
+-2 & 0 & 2 & 0 & 2 & -4 & 12
+\end{pmatrix},\quad
+M_{4}=\begin{pmatrix}
+6 & 0 & 0 & 2 & -3 & 2 & 2\\
+0 & 6 & -2 & -2 & 3 & -2 & 0\\
+0 & -2 & 6 & -2 & -1 & 2 & 0\\
+2 & -2 & -2 & 8 & 0 & 0 & 2\\
+-3 & 3 & -1 & 0 & 12 & -6 & 1\\
+2 & -2 & 2 & 0 & -6 & 10 & 2\\
+2 & 0 & 0 & 2 & 1 & 2 & 10
+\end{pmatrix}
+\]
+\endgroup
+
+Each is even and positive definite (all leading minors are positive), with determinant $442368=2^{14}3^3$ and level
+$48$, the least $N$ with $NH^{-1}$ integral with even diagonal. Invariant factors and strings:
+\begin{center}\small% --- begin gen_rank7_invariants.tex (generated) ---
+\begin{tabular}{c|l|c}
+matrix & invariant factors of $H$ & $(r_0,r_1,\dots)$ of $H$\\ \hline
+$M_1$ & 2, 4, 4, 4, 12, 12, 24 & (0,1,5,1)\\
+$M_2$ & 2, 2, 4, 4, 12, 24, 24 & (0,2,3,2)\\
+$M_3$ & 2, 2, 2, 4, 24, 24, 24 & (0,3,1,3)\\
+$M_4$ & 1, 1, 2, 4, 24, 48, 48 & (2,1,1,1,2)\\
+\end{tabular}
+\end{center}
+The four strings are distinct, so by Lemma~\ref{lf:lem:sep} the four lattices lie in four genera.
+
+\begin{proposition}\label{lf:prop:seven}
+$\Theta_{M_1}=\Theta_{M_2}=\Theta_{M_3}=\Theta_{M_4}$, and each $M_i$ is integrally indecomposable. Hence $g(7)\ge4$,
+attained by indecomposable lattices.
+\end{proposition}
+
+\begin{proof}
+Put $H_i=M_i\oplus[12]$. It is even of rank $8$ with $\det H_i=12\cdot442368=2304^2$. The level of $[12]$ is $24$, and
+the level of an orthogonal sum is the least common multiple of the levels, because $(A\oplus B)^{-1}=A^{-1}\oplus
+B^{-1}$. Thus $H_i$ has level $48$. By P1 below with $k=4$, $\Theta_{H_i}$ is a modular form
+of weight $4$ on $\Gamma_0(48)$ with trivial character.
+Let $f=\Theta_{H_i}-\Theta_{H_j}=(\Theta_{M_i}-\Theta_{M_j})\,\theta_{12}$ with
+$\theta_{12}=\sum_{y}q^{6y^2}=1+2q^6+\cdots$. The index of $\Gamma_0(48)$ in $\SL_2(\Z)$ is
+$48\cdot\frac32\cdot\frac43=96$. By premise P2, $f=0$ as soon as its coefficients at $0,1,\dots,4\cdot96/12=32$
+vanish. The table below shows that the four series agree through $32$; multiplication by $\theta_{12}$ keeps the
+agreement through $32$. So $f=0$, and $\theta_{12}$, which has constant term $1$, is a unit of $\Z[[q]]$ and can be
+cancelled. Agreement only through $31$ would leave the order of $f$ at least $32$, which P2 does not exclude.
+Indecomposability is Lemma~\ref{lf:lem:indec}: the minimum is $3$ ($a(1)=a(2)=0$, $a(3)=6$); the six minimal vectors
+are $\pm$ the three basis vectors of exponent $3$; every basis vector has exponent at most $6=2\cdot3$; a basis vector
+of exponent $6$ that split into two nonzero orthogonal vectors would be a sum $\pm e_a\pm e_b$ of two minimal basis
+vectors, which a different basis vector is not; and the graph of nonzero entries is connected
+(Table~\ref{lf:tab:trees}).
+\end{proof}
+
+The closed ellipsoid $e(x)\le32$ contains $15\,587$ vectors for each matrix. The coefficients $a(1),\dots,a(32)$ are,
+eight to a row,
+\[
+\begin{array}{c|rrrrrrrr}
+1\text{--}8 & 0 & 0 & 6 & 6 & 14 & 32 & 30 & 44\\
+9\text{--}16 & 86 & 84 & 106 & 174 & 144 & 184 & 298 & 264\\
+17\text{--}24 & 296 & 444 & 402 & 436 & 702 & 576 & 616 & 962\\
+25\text{--}32 & 804 & 920 & 1284 & 1044 & 1134 & 1704 & 1350 & 1440\\
+\end{array}
+\]
+
+
+\subsection{Rank eight: six genera}\label{lf:sec:eight}
+
+The six matrices are
+\begingroup\setlength{\arraycolsep}{2.4pt}\footnotesize
+\[
+M_{1}=\begin{pmatrix}
+8 & -4 & -4 & 0 & 4 & 0 & 0 & 0\\
+-4 & 10 & 6 & -2 & -4 & 4 & 0 & -4\\
+-4 & 6 & 10 & 2 & -4 & 4 & 0 & -4\\
+0 & -2 & 2 & 10 & -4 & -4 & 4 & 0\\
+4 & -4 & -4 & -4 & 12 & 4 & 0 & 0\\
+0 & 4 & 4 & -4 & 4 & 12 & -4 & -4\\
+0 & 0 & 0 & 4 & 0 & -4 & 12 & 4\\
+0 & -4 & -4 & 0 & 0 & -4 & 4 & 12
+\end{pmatrix},\quad
+M_{2}=\begin{pmatrix}
+8 & -4 & 4 & 4 & 4 & 0 & -4 & 4\\
+-4 & 10 & -4 & 0 & -2 & -4 & -2 & 0\\
+4 & -4 & 10 & -2 & 4 & 4 & -4 & -2\\
+4 & 0 & -2 & 10 & 0 & -4 & 0 & 2\\
+4 & -2 & 4 & 0 & 10 & 4 & -6 & 0\\
+0 & -4 & 4 & -4 & 4 & 12 & 0 & 0\\
+-4 & -2 & -4 & 0 & -6 & 0 & 14 & -4\\
+4 & 0 & -2 & 2 & 0 & 0 & -4 & 14
+\end{pmatrix}
+\]
+\[
+M_{3}=\begin{pmatrix}
+8 & -4 & -4 & 0 & -4 & 0 & 0 & -4\\
+-4 & 10 & 6 & 2 & 0 & -4 & 0 & 0\\
+-4 & 6 & 10 & -2 & 0 & -4 & 0 & 0\\
+0 & 2 & -2 & 10 & 4 & -4 & 4 & 0\\
+-4 & 0 & 0 & 4 & 12 & -4 & 0 & 4\\
+0 & -4 & -4 & -4 & -4 & 12 & -4 & 0\\
+0 & 0 & 0 & 4 & 0 & -4 & 12 & -4\\
+-4 & 0 & 0 & 0 & 4 & 0 & -4 & 12
+\end{pmatrix},\quad
+M_{4}=\begin{pmatrix}
+8 & -4 & -4 & 0 & 4 & -4 & -4 & 0\\
+-4 & 10 & 0 & 2 & -2 & 2 & 0 & 2\\
+-4 & 0 & 10 & -2 & -4 & 4 & 6 & 2\\
+0 & 2 & -2 & 8 & -2 & 2 & -2 & 0\\
+4 & -2 & -4 & -2 & 10 & -2 & 0 & 2\\
+-4 & 2 & 4 & 2 & -2 & 10 & 0 & -2\\
+-4 & 0 & 6 & -2 & 0 & 0 & 14 & 6\\
+0 & 2 & 2 & 0 & 2 & -2 & 6 & 12
+\end{pmatrix}
+\]
+\[
+M_{5}=\begin{pmatrix}
+8 & 4 & 0 & 0 & 4 & -4 & 0 & -2\\
+4 & 10 & -4 & 2 & 4 & 0 & 2 & 2\\
+0 & -4 & 8 & -4 & 0 & 0 & -4 & -4\\
+0 & 2 & -4 & 10 & -4 & 4 & 6 & 6\\
+4 & 4 & 0 & -4 & 12 & 0 & -4 & -4\\
+-4 & 0 & 0 & 4 & 0 & 12 & 4 & 2\\
+0 & 2 & -4 & 6 & -4 & 4 & 14 & 0\\
+-2 & 2 & -4 & 6 & -4 & 2 & 0 & 14
+\end{pmatrix},\quad
+M_{6}=\begin{pmatrix}
+8 & -3 & -4 & 1 & 2 & -4 & 3 & -4\\
+-3 & 8 & 2 & -3 & -2 & 1 & -4 & 0\\
+-4 & 2 & 10 & 2 & -2 & 6 & 0 & 0\\
+1 & -3 & 2 & 10 & 4 & 5 & 3 & -4\\
+2 & -2 & -2 & 4 & 10 & 4 & 4 & 0\\
+-4 & 1 & 6 & 5 & 4 & 14 & 1 & 0\\
+3 & -4 & 0 & 3 & 4 & 1 & 10 & 0\\
+-4 & 0 & 0 & -4 & 0 & 0 & 0 & 12
+\end{pmatrix}
+\]
+\endgroup
+
+All are even and positive definite, of determinant $7340032=2^{20}\cdot7$ and level $224$. Invariant factors and
+strings:
+\begin{center}\small% --- begin gen_rank8_invariants.tex (generated) ---
+\begin{tabular}{c|l|c}
+matrix & invariant factors of $H$ & $(r_0,r_1,\dots)$ of $H$\\ \hline
+$M_1$ & 2, 4, 4, 4, 8, 8, 8, 112 & (0,1,3,3,1)\\
+$M_2$ & 2, 2, 4, 8, 8, 8, 8, 112 & (0,2,1,4,1)\\
+$M_3$ & 2, 4, 4, 4, 4, 8, 16, 112 & (0,1,4,1,2)\\
+$M_4$ & 2, 2, 4, 4, 8, 8, 16, 112 & (0,2,2,2,2)\\
+$M_5$ & 2, 2, 2, 4, 8, 16, 16, 112 & (0,3,1,1,3)\\
+$M_6$ & 1, 1, 2, 4, 8, 16, 32, 224 & (2,1,1,1,1,2)\\
+\end{tabular}
+\end{center}
+The six strings are distinct, so the lattices lie in six genera.
+
+\begin{proposition}\label{lf:prop:eight}
+The six series are equal, and each $M_i$ is integrally indecomposable. Hence $g(8)\ge6$, attained by indecomposable
+lattices.
+\end{proposition}
+
+\begin{proof}
+Let $f=\Theta_{M_i}-\Theta_{M_j}$. Every term of $f^2$ is a scalar multiple of the theta series of an
+orthogonal sum $M_a\oplus M_b$, $a,b\in\{i,j\}$. Each sum has rank $16$, level $224$ and determinant
+$7340032^2$. Thus P1 gives $f^2$ weight $8$ and trivial character on $\Gamma_0(224)$. Its order at
+$\infty$ is twice that of $f$. The index of $\Gamma_0(224)$ is $224\cdot\frac32\cdot\frac87=384$, so P2 gives
+$f^2=0$ once $\mathrm{ord}_\infty f^2>8\cdot384/12=256$. If the coefficients agree through $128$, then
+$\mathrm{ord}_\infty f\ge129$ and $\mathrm{ord}_\infty f^2\ge258$. So $f^2=0$, hence $f=0$, because $\C[[q]]$ has no
+zero divisors. Squaring doubles weight and order together, so it costs nothing: the threshold for $f$ is still
+$4\cdot384/12=128$, inclusive. Agreement only through $127$ gives only $\mathrm{ord}_\infty f^2\ge256$, which is not
+enough. Indecomposability: the minimum is $4$, every basis vector has exponent at most $7<8$, and the graph of nonzero
+entries is connected, so Lemma~\ref{lf:lem:indec} applies with no further check.
+\end{proof}
+
+The six coefficient arrays agree through $128$; each closed ellipsoid $e(x)\le128$ contains $6\,533\,999$ vectors,
+that is, $3\,266\,999$ antipodal pairs and the origin. The common coefficients $a(0),\dots,a(128)$ are
+{\footnotesize\[
+\begin{array}{r|rrrrrrrrr}
+0\text{--}8 & 1 & 0 & 0 & 0 & 4 & 16 & 20 & 40 & 44\\
+9\text{--}17 & 64 & 104 & 128 & 184 & 192 & 264 & 312 & 382 & 488\\
+18\text{--}26 & 544 & 672 & 728 & 944 & 1012 & 1128 & 1400 & 1480 & 1672\\
+27\text{--}35 & 1920 & 2096 & 2256 & 2636 & 2872 & 3080 & 3480 & 3792 & 4048\\
+36\text{--}44 & 4604 & 4768 & 5220 & 5888 & 5928 & 6592 & 7248 & 7472 & 8056\\
+45\text{--}53 & 9120 & 9140 & 9800 & 10952 & 11152 & 11728 & 12976 & 13384 & 14016\\
+54\text{--}62 & 15560 & 15640 & 16944 & 18056 & 18464 & 19696 & 20936 & 21456 & 22688\\
+63\text{--}71 & 24632 & 24706 & 25872 & 28448 & 28448 & 29920 & 32384 & 32248 & 33824\\
+72\text{--}80 & 36148 & 37208 & 38320 & 41264 & 41752 & 43280 & 46596 & 46720 & 48312\\
+81\text{--}89 & 52216 & 52272 & 54416 & 58384 & 57568 & 60268 & 64896 & 65464 & 66792\\
+90\text{--}98 & 71352 & 71408 & 73784 & 78864 & 79024 & 80496 & 87208 & 86856 & 89152\\
+99\text{--}107 & 95008 & 93660 & 98192 & 103984 & 103872 & 105272 & 112880 & 112928 & 115744\\
+108\text{--}116 & 124336 & 122912 & 125480 & 135248 & 133538 & 136520 & 145552 & 143616 & 147496\\
+117\text{--}125 & 158272 & 156236 & 159984 & 170632 & 167160 & 172696 & 183040 & 181312 & 183968\\
+126\text{--}128 & 196940 & 193336 & 198196 &  &  &  &  &  & \\
+\end{array}
+\]}
+
+
+\begin{remark}[why the full threshold is needed]\label{lf:rem:prefix}
+Change the entry in row $3$ and column $8$ of $M_1$ (and its mirror) from $-4$ to $-2$. The new matrix is still even
+and positive definite with the same determinant $7340032$, and its series agrees with the common series at every
+exponent through $15$, so in particular with the coefficients through $q^{10}$; it first differs at $q^{16}$
+($384$ against $382$). Its string $(0,3,3,1,0,0,0,0,1)$ is new. A check limited to the determinant, the string and a
+short prefix would therefore report a seventh genus, against the upper bound. What excludes it is its level, $3584$,
+and the coefficients from $16$ to $128$. Conversely, changing the sign of the entry in row $7$ and column $8$ of $M_1$
+gives a matrix with every invariant and the whole series unchanged; it is the same lattice (an explicit integral
+isometry exists), so a transcription error of this kind can be detected only by comparing the integers themselves.
+\end{remark}
+
+\subsection{Indecomposability}\label{lf:sec:indec}
+
+\begin{lemma}\label{lf:lem:indec}
+Let $L$ be a positive definite integral lattice with bilinear form $b$ and minimum $\mu$, and let $S\subset L$ span
+$L$ over $\Z$. Suppose that no $s\in S$ is a sum $u+w$ of nonzero vectors with $b(u,w)=0$ (this is automatic when
+$b(s,s)<2\mu$), and that the graph on $S$ joining $s,s'$ with $b(s,s')\ne0$ is connected. Then $L$ has no orthogonal
+splitting $L=L'\perp L''$ with $L'$ and $L''$ nonzero.
+\end{lemma}
+
+\begin{proof}
+Given such a splitting write $s=s'+s''$. By hypothesis one part vanishes, so each $s$ lies in $L'$ or in $L''$.
+Vectors of $L'$ and of $L''$ are orthogonal, so the two ends of every edge lie in the same part, and connectedness puts
+all of $S$ in one part, say $L'$. Then $L=\Z S\subseteq L'$ and $L''=0$. If $s=u+w$ with $u,w\ne0$ and $b(u,w)=0$, then
+$b(s,s)=b(u,u)+b(w,w)\ge2\mu$, which gives the automatic case.
+\end{proof}
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{c|l}
+matrix & spanning tree: edges $(i,j)$ with $H_{ij}\neq0$ (basis vectors numbered from 1)\\ \hline
+rank 7 $M_1$ & (1,2), (1,3), (1,4), (1,5), (1,6), (1,7)\\
+rank 7 $M_2$ & (1,2), (1,3), (1,5), (1,6), (1,7), (3,4)\\
+rank 7 $M_3$ & (1,2), (1,4), (1,5), (1,6), (1,7), (2,3)\\
+rank 7 $M_4$ & (1,4), (1,5), (1,6), (1,7), (4,2), (4,3)\\
+rank 8 $M_1$ & (1,2), (1,3), (1,5), (2,4), (2,6), (2,8), (4,7)\\
+rank 8 $M_2$ & (1,2), (1,3), (1,4), (1,5), (1,7), (1,8), (2,6)\\
+rank 8 $M_3$ & (1,2), (1,3), (1,5), (1,8), (2,4), (2,6), (8,7)\\
+rank 8 $M_4$ & (1,2), (1,3), (1,5), (1,6), (1,7), (2,4), (2,8)\\
+rank 8 $M_5$ & (1,2), (1,5), (1,6), (1,8), (2,3), (2,4), (2,7)\\
+rank 8 $M_6$ & (1,2), (1,3), (1,4), (1,5), (1,6), (1,7), (1,8)\\
+\end{tabular}
+
+\caption{Spanning trees of the graph of nonzero off-diagonal entries, on the basis vectors.}\label{lf:tab:trees}
+\end{table}
+
+\subsection{What is proved by hand and what is computed}\label{lf:sec:computed}
+
+By hand: Lemmas~\ref{lf:lem:sep}, \ref{lf:lem:sign} and \ref{lf:lem:indec}, the identities in ranks five and six in
+every degree, the indecomposability arguments (given the minimum and the first coefficients), and the reduction of
+the identities in ranks seven and eight to finitely many coefficients. Computed in exact integer arithmetic: the
+invariant factors, determinants and levels of the ten displayed matrices and the four rank-five Gram matrices, and
+the reduced bases in rank five; the residue check of Lemma~\ref{lf:lem:sign}, over a complete set of residues modulo
+$16$ (a box $|x_t|\le7$ would miss the residue $8$); and the coefficient arrays, by two independent enumerations that
+agree (one fixes the coordinates in turn with exact integer intervals, the other evaluates every point of the box
+$x_i^2\le2T(H^{-1})_{ii}$). The
+search that produced the matrices is not used: the proof consists of the displayed integers, these computations and
+the two premises.
+
+\paragraph{Premises.}
+P1 (theta transformation). If $A$ is an even positive definite Gram matrix of size $2k$ with square
+determinant, $k$ and $N$ are even, and $NA^{-1}$ is even, then $\Theta_A$ is a modular form of weight
+$k$ on $\Gamma_0(N)$ with trivial character. We prove this special case in Lemma~\ref{s4a:mod}.
+
+\noindent
+P2 (vanishing). If $f\ne0$ is a modular form of weight $k$ on $\Gamma_0(N)$ with trivial character, then
+$\mathrm{ord}_\infty f\le k\mu/12$ with $\mu=N\prod_{p\mid N}(1+1/p)$. This is the valence formula
+\cite[Theorem~3.11]{BruinDahmen}, all of whose terms are nonnegative for a holomorphic form ($-I\in\Gamma_0(N)$ and
+the cusp $\infty$ has width one); it is Sturm's bound.
+
+\paragraph{Further spectra.} The author's earlier internal notes also assert two further spectra with four genera in
+rank seven and two with six in rank eight. They are not needed for the bounds and are not claimed in this section.
+
+\section{Eight genera in rank nine}\label{sec:nine}
+\providecommand{\Z}{\mathbb Z}
+\providecommand{\Q}{\mathbb Q}
+\providecommand{\R}{\mathbb R}
+\providecommand{\C}{\mathbb C}
+
+\subsection{One series: the two-cusp comparison}\label{s4a:sec}
+
+Throughout this subsection $\mathfrak h=\{\tau\in\C:\operatorname{Im}\tau>0\}$ and $q=e^{2\pi i\tau}$. A matrix is
+\emph{even} if it is integral and symmetric with even diagonal. For an even positive definite matrix $A$ of size $n$ put
+\[
+   e_A(x)=\tfrac12\,x^{t}Ax\in\Z_{\ge0},\qquad
+   \Theta_A(\tau)=\sum_{x\in\Z^n}q^{e_A(x)}=\sum_{t\ge0}a_A(t)\,q^{t},
+\]
+where $a_A(t)$ is the number of $x\in\Z^n$ with $e_A(x)=t$.
+If $\lambda>0$ is the least eigenvalue of $A$, then $|q^{e_A(x)}|\le e^{-\pi\lambda\operatorname{Im}(\tau)\,|x|^2}$, so the
+series converges absolutely, uniformly on every half plane $\operatorname{Im}\tau\ge\delta>0$. Hence $\Theta_A$ is
+holomorphic on $\mathfrak h$, the rearrangement by exponents is legitimate, $a_A(t)\le\#\{x:|x|^2\le 2t/\lambda\}=O(t^{n/2})$,
+and $\Theta_{A\oplus B}=\Theta_A\Theta_B$ for an orthogonal sum. If $Z\in\operatorname{GL}_n(\Z)$ then
+$x\mapsto Zx$ is a bijection of $\Z^n$ and $e_{Z^tAZ}(x)=e_A(Zx)$, so $a_{Z^tAZ}=a_A$.
+The \emph{level} of $A$ is the least integer $N\ge1$ for which $NA^{-1}$ is even. The integers $M$ with $MA^{-1}$ even
+form an ideal of $\Z$, so they are exactly the multiples of the level.
+
+\begin{theorem}[two-cusp criterion in rank nine]\label{s4a:thm}
+Let $H$ and $H'$ be even positive definite matrices of size nine with $\det H=\det H'=24^{9}$, and suppose that
+$P=576H^{-1}$ and $P'=576H'^{-1}$ are even. If
+\[
+   a_H(t)=a_{H'}(t)\quad\text{and}\quad a_P(t)=a_{P'}(t)\qquad\text{for }0\le t\le 240,
+\]
+then $\Theta_H=\Theta_{H'}$ and $\Theta_P=\Theta_{P'}$.
+\end{theorem}
+
+\begin{corollary}[the 208 matrices]\label{s4a:cor}
+Let $H_0,\dots,H_{207}$ be even positive definite matrices of size nine and determinant $24^9$. Suppose that for every
+$i$ there are an index $\sigma(i)$ and an integral matrix $Z_i$ with
+\begin{equation}\label{s4a:dual}
+   Z_i^{t}\,\bigl(576H_i^{-1}\bigr)\,Z_i=H_{\sigma(i)},
+\end{equation}
+and that $a_{H_i}(t)=a_{H_j}(t)$ for all $i,j$ and all $0\le t\le240$. Then all $\Theta_{H_i}$ are equal.
+\end{corollary}
+
+\begin{proof}
+Taking determinants in \eqref{s4a:dual} gives $(\det Z_i)^2\,576^9/24^9=24^9$, so $\det Z_i=\pm1$ and
+$Z_i\in\operatorname{GL}_9(\Z)$. Then $576H_i^{-1}=(Z_i^{-1})^{t}H_{\sigma(i)}Z_i^{-1}$ is even and
+$a_{576H_i^{-1}}=a_{H_{\sigma(i)}}$. For two indices $i,j$ the hypotheses of Theorem~\ref{s4a:thm} hold for
+$H=H_i$, $H'=H_j$: the first equality is assumed for the pair $(i,j)$, and the second is the assumed equality for the
+pair $(\sigma(i),\sigma(j))$.
+\end{proof}
+
+The three finite hypotheses of Corollary~\ref{s4a:cor} (evenness, positivity and determinant; the identity
+\eqref{s4a:dual}; the $241$ common coefficients) are checked by exact integer arithmetic in Section~\ref{ld:sec:verify}. The proof of
+Theorem~\ref{s4a:thm} uses three standard facts, which we state in the form in which they are applied.
+
+\begin{lemma}[theta inversion]\label{s4a:inv}
+Let $A$ be a real symmetric positive definite matrix of size $n$. For $\tau\in\mathfrak h$,
+\[
+   \sum_{x\in\Z^n}e^{\pi i(-1/\tau)\,x^{t}Ax}
+      =\Bigl(\frac{\tau}{i}\Bigr)^{n/2}(\det A)^{-1/2}\sum_{y\in\Z^n}e^{\pi i\tau\,y^{t}A^{-1}y},
+\]
+where $w^{n/2}=\exp(\tfrac n2\operatorname{Log}w)$ is the principal power; note that $\operatorname{Re}(\tau/i)>0$.
+\end{lemma}
+
+\begin{proof}
+For $\tau=is$ with $s>0$ this is the Poisson summation formula
+\[
+   \sum_{x\in L}f(x)=(\operatorname{disc}L)^{-1/2}\sum_{y\in L^{*}}\hat f(y)
+\]
+for the lattice $L$ with Gram matrix $A$
+and the Gaussian $f(x)=e^{-\pi\langle x,x\rangle/s}$, whose transform is $\hat f(y)=s^{n/2}e^{-\pi s\langle y,y\rangle}$;
+the dual lattice has Gram matrix $A^{-1}$ \cite[Theorem~2 and Proposition~1]{ElkiesTheta}. Both sides are holomorphic
+in $\tau\in\mathfrak h$ and agree on the positive imaginary axis, hence everywhere.
+\end{proof}
+
+\begin{lemma}[theta series of rank divisible by four and square determinant]\label{s4a:mod}
+Let $A$ be an even positive definite matrix of size $2k$ with $k$ even, with $\det A$ a perfect square, and with
+$N$ a positive even integer such that $NA^{-1}$ is even. Then $\Theta_A$ is a modular form of
+weight $k$ for $\Gamma_0(N)$ with trivial character. It is
+holomorphic on $\mathfrak h$ and at every cusp, and
+$\Theta_A\bigl(\frac{a\tau+b}{c\tau+d}\bigr)=(c\tau+d)^{k}\Theta_A(\tau)$ for
+$\bigl(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\bigr)\in\Gamma_0(N)$.
+\end{lemma}
+
+\begin{proof}
+Write $\Delta=\det A$, $Q_A(x)=x^tAx/2$ and $\mathbf e(t)=\exp(2\pi it)$.
+For any $\gamma=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)\in\SL_2(\Z)$ with $c>0$ put
+\[
+  G_c(a,y)=\sum_{x\bmod c}\mathbf e\bigl((aQ_A(x)+x^ty)/c\bigr).
+\]
+Use $\gamma\tau=a/c-1/(c(c\tau+d))$. Split the theta sum into classes modulo $c$ and
+apply Poisson summation to the Gaussian on each class. Its frequencies are $y/c$, the
+translation of the class contributes $\mathbf e(x^ty/c)$, and the Gaussian integral gives
+\[
+ \frac{\Theta_A(\gamma\tau)}{(c\tau+d)^k}
+ =\frac{1}{i^k c^k\sqrt\Delta}
+   \sum_{y\in\Z^{2k}}G_c(a,y)\,\mathbf e\bigl((\tau+d/c)Q_{A^{-1}}(y)\bigr).
+\]
+This is a convergent series with nonnegative rational frequencies of bounded denominator,
+which gives holomorphy at the cusps once the transformation rule is established.
+At $c=0$ the rule follows by periodicity. Negating $\gamma$ has no effect because $k$ is even.
+
+Suppose now that $N\mid c$. Translating $x$ by $cA^{-1}m$ for arbitrary integral $m$ multiplies
+the summands of $G_c$ by $\mathbf e(m^tA^{-1}y)$, since $cA^{-1}$ is even. Thus only $y=Av$ with
+integral $v$ can contribute. Completing the square using $ad\equiv1\bmod c$ gives
+$G_c(a,Av)=\mathbf e(-dQ_A(v)/c)G_c(a,0)$. It remains to evaluate the constant $G_c(a,0)$.
+
+By adding a multiple of the bottom row to the top we may take $a>0$, necessarily odd.
+For $z=a/c+it$ and $t\downarrow0$, Gaussian Riemann sums on residue classes give
+\[
+ t^k\Theta_A(z)\longrightarrow G_c(a,0)/(c^{2k}\sqrt\Delta).
+\]
+On the other hand Lemma~\ref{s4a:inv} gives
+$\Theta_A(z)=(z/i)^{-k}\Theta_{A^{-1}}(-1/z)/\sqrt\Delta$.
+Now $-1/z=-c/a+i(c/a)^2t+O(t^2)$. The phase at $-c/a$ is periodic modulo $a$
+because $B=cA^{-1}$ is even. The same Riemann sums on these classes give
+\[
+ t^k\Theta_{A^{-1}}(-1/z)\longrightarrow
+ \frac{\sqrt\Delta}{c^{2k}}\sum_{x\bmod a}\mathbf e(-Q_B(x)/a).
+\]
+Indeed each class has density $a^{-2k}$ and the scaled Gaussian has integral
+$(a/c)^{2k}\sqrt\Delta$. The $O(t^2)$ perturbation vanishes on bounded sets in the
+scaled variable $\sqrt t\,x$, and a fixed Gaussian bounds the tails.
+
+The last sum is $a^k$. To see this, $\det B=c^{2k}/\Delta$ is a square unit at every
+$p\mid a$. Split by the Chinese remainder theorem and diagonalize over each odd prime power
+$p^\ell\Vert a$. The scalar from that splitting and the factor $-1/2$ leave the determinant
+a square since the rank is even. A unary sum at a unit $u$ drops two levels with factor $p$
+by the calculation in Section~\ref{s1:sec:local}. At level one it equals
+$\bigl(\frac up\bigr)g$, where $g=\sum_{x\bmod p}\mathbf e(x^2/p)$.
+Since $|g|^2=p$ and $\bar g=\bigl(\frac{-1}p\bigr)g$, the product at level one is
+$g^{2k}=p^k$ for even $k$. Thus each prime power contributes $p^{k\ell}$.
+Comparing the two limits yields $G_c(a,0)=i^k c^k\sqrt\Delta$, as required.
+\end{proof}
+
+For the general theta transformation law see \cite[Theorem~40.4.4 and 40.4.5]{Voight}
+and \cite[\S3.2]{Zagier123}. Only the case proved above is used here.
+
+\begin{lemma}[valence inequality at two cusps]\label{s4a:val}
+Let $N>1$ and let $F\neq0$ be a modular form of even weight $k$ for $\Gamma_0(N)$ with trivial character. Let $\mu=N\prod_{p\mid N}(1+1/p)$.
+Write $F=\sum_{n\ge0}c_nq^n$, and let $\sum_{n\ge0}b_nq^n$ be the expansion of the function
+$\tau\mapsto\tau^{-k}F\bigl(-1/(N\tau)\bigr)$, which is again a power series in $q$. Then
+\[
+   \min\{n:c_n\neq0\}+\min\{n:b_n\neq0\}\le\frac{k\mu}{12}.
+\]
+\end{lemma}
+
+\begin{proof}
+We use the valence formula for congruence subgroups in the form of \cite[Theorem~3.11]{BruinDahmen}:
+for $\Gamma=\Gamma_0(N)$,
+\[
+  \sum_{z\in\Gamma\backslash\mathfrak h}\frac{\operatorname{ord}_z(F)}{\#\overline\Gamma_z}
+  +\sum_{\mathfrak c\in\mathrm{Cusps}(\Gamma)}\frac{\operatorname{ord}_{\Gamma,\mathfrak c}(F)}{\overline\epsilon_{\Gamma,\mathfrak c}}
+  =\frac{k}{12}\,\bigl(\mathrm{PSL}_2(\Z):\overline\Gamma\bigr).
+\]
+Since $-1\in\Gamma$, every cusp $\mathfrak c$ is regular and $\overline\epsilon_{\Gamma,\mathfrak c}=1$; the index equals
+$(\mathrm{SL}_2(\Z):\Gamma_0(N))=\mu$ \cite[Proposition~4.3.3(1)]{Schultz}. All terms on the left are nonnegative
+because $F$ is holomorphic on $\mathfrak h$ and at the cusps. The cusps $\infty$ and $0$ are different: a matrix
+$\bigl(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\bigr)$ of $\Gamma_0(N)$ sends $\infty$ to $a/c$ with $N\mid c$, and $a/c=0$ would force $a=0$ and $c=\pm1$, which is impossible for $N>1$. Hence
+$\operatorname{ord}_{\Gamma,\infty}(F)+\operatorname{ord}_{\Gamma,0}(F)\le k\mu/12$.
+
+It remains to identify the two orders with the two minima. In \cite[\S3.3]{BruinDahmen} the order at the cusp
+$\gamma\infty$, for $\gamma\in\mathrm{SL}_2(\Z)$ with bottom row $(r,s)$, is the least exponent in the expansion of
+$(F|_k\gamma)(z)=(rz+s)^{-k}F(\gamma z)$ in the variable $\exp(2\pi iz/h)$, where $h$ is the width of the cusp: the
+least $h\ge1$ with $\gamma\bigl(\begin{smallmatrix}1&h\\0&1\end{smallmatrix}\bigr)\gamma^{-1}\in\Gamma$ (for a regular
+cusp). At $\infty$ take $\gamma=1$: $h=1$ and the order is $\min\{n:c_n\ne0\}$. At $0$ take
+$S=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$. Since
+$S\bigl(\begin{smallmatrix}1&h\\0&1\end{smallmatrix}\bigr)S^{-1}=\bigl(\begin{smallmatrix}1&0\\-h&1\end{smallmatrix}\bigr)$,
+the width is $h=N$, and
+\[
+   (F|_kS)(z)=z^{-k}F(-1/z)=\sum_{n\ge0}\beta_n\,e^{2\pi inz/N},\qquad
+   \operatorname{ord}_{\Gamma,0}(F)=\min\{n:\beta_n\ne0\}.
+\]
+Substituting $z=N\tau$ gives $(N\tau)^{-k}F(-1/(N\tau))=\sum_n\beta_nq^{n}$. Thus $b_n=N^{k}\beta_n$: the expansion
+of $\tau^{-k}F(-1/(N\tau))$ in the variable $q$ has exactly the normalized order of $F$ at the cusp $0$. The width $N$
+has been used once, in the substitution, and does not appear again.
+\end{proof}
+
+\begin{remark}\label{s4a:fricke}
+With the matrix $W=\bigl(\begin{smallmatrix}0&-1/24\\24&0\end{smallmatrix}\bigr)$ of determinant one and $N=576$,
+$(F|_kW)(\tau)=(24\tau)^{-k}F(-1/(576\tau))=24^{k}(F|_kS)(576\tau)$. So the $q$-order of $F|_kW$ is the normalized
+order at $0$. Test: for the discriminant form $\Delta=q-24q^2+\cdots$ of weight $12$, viewed on $\Gamma_0(N)$, one has
+$\Delta|_{12}S=\Delta=(e^{2\pi iz/N})^{N}+\cdots$, of order $N$ at the cusp $0$, and
+$\tau^{-12}\Delta(-1/(N\tau))=N^{12}\Delta(N\tau)=N^{12}q^{N}+\cdots$, also of order $N$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{s4a:thm}]
+Let $u=(6)$ be the even matrix of size one, so $\Theta_u=\sum_{n\in\Z}q^{3n^2}=1+2q^3+\cdots$, and put
+\[
+   D=\Theta_H-\Theta_{H'},\qquad G=D\,\Theta_u,\qquad F=G^2 .
+\]
+\emph{Step 1: $F$ is a modular form of weight ten for $\Gamma_0(576)$ with trivial character.} Expanding the square,
+\[
+   F=\Theta_{H\oplus H\oplus u\oplus u}-2\,\Theta_{H\oplus H'\oplus u\oplus u}+\Theta_{H'\oplus H'\oplus u\oplus u}.
+\]
+Each of the three matrices is even and positive definite of size $20$, its determinant is
+$(24^9\cdot6)^2=(2^{28}3^{10})^2$, and $576$ times its inverse is the orthogonal sum of two of the matrices $P,P'$ and
+two copies of $(96)$, which is even. Lemma~\ref{s4a:mod} applies with $k=10$ and $N=576$.
+
+\emph{Step 2: the bound.} For $N=576=2^6 3^2$ we have $\mu=576\cdot\frac32\cdot\frac43=1152$ and $k\mu/12=960$.
+
+\emph{Step 3: the order at infinity.} By hypothesis $D=\sum_{t\ge241}(a_H(t)-a_{H'}(t))q^t$. The factor $\Theta_u$ has
+constant term one. So $G=O(q^{241})$ and $F=O(q^{482})$.
+
+\emph{Step 4: the order at zero.} Apply Lemma~\ref{s4a:inv} with $576\tau$ in place of $\tau$, to $H$, $H'$ and $u$:
+\[
+  \Theta_H\Bigl(\frac{-1}{576\tau}\Bigr)=\Bigl(\frac{576\tau}{i}\Bigr)^{9/2}24^{-9/2}\,\Theta_P(\tau),\qquad
+  \Theta_u\Bigl(\frac{-1}{576\tau}\Bigr)=\Bigl(\frac{576\tau}{i}\Bigr)^{1/2}6^{-1/2}\,\Theta_{(96)}(\tau),
+\]
+because $576H^{-1}=P$ and $576\cdot6^{-1}=96$; the formula for $H'$ has the same scalar since $\det H'=\det H$. The two
+principal powers of the same number $576\tau/i$ multiply to its fifth power. Therefore
+\begin{equation}\label{s4a:G}
+   \tau^{-5}\,G\Bigl(\frac{-1}{576\tau}\Bigr)=\kappa\,\bigl(\Theta_P(\tau)-\Theta_{P'}(\tau)\bigr)\,\Theta_{(96)}(\tau),
+   \qquad \kappa=\frac{576^5}{i^5\,2^{14}3^{5}}=-2^{16}3^{5}\,i\neq0,
+\end{equation}
+and, squaring, $\tau^{-10}F(-1/(576\tau))=\kappa^2\bigl((\Theta_P-\Theta_{P'})\Theta_{(96)}\bigr)^2$. By hypothesis
+$\Theta_P-\Theta_{P'}=O(q^{241})$, and $\Theta_{(96)}=1+2q^{48}+\cdots$. So this expansion is $O(q^{482})$.
+(In terms of Remark~\ref{s4a:fricke}: $G|_5W=-2i\,(\Theta_P-\Theta_{P'})\Theta_{(96)}$.)
+
+\emph{Step 5: conclusion.} If $F\ne0$, Lemma~\ref{s4a:val} gives $482+482\le960$, which is false. Hence $F=0$, so
+$G=0$. The ring of holomorphic functions on the connected set $\mathfrak h$ has no zero divisors and
+$\Theta_u\neq0$, so $D=0$, that is $\Theta_H=\Theta_{H'}$. Lemma~\ref{s4a:inv} then gives $\Theta_P=\Theta_{P'}$.
+\end{proof}
+
+\begin{remark}[what the count $964>960$ uses]\label{s4a:count}
+Equality of the coefficients at the $241$ exponents $0,1,\dots,240$ makes each difference start at $q^{241}$ or later.
+The two cusps then carry at least $2\cdot241$ each after squaring, in total $4\cdot241=964$, against the bound
+$10\cdot1152/12=960$. Equality only at $0,\dots,239$ would give orders at least $240$ and the total $4\cdot240=960$,
+which does not contradict the bound. So this argument needs the exponent $240$ itself; a difference ``of order $240$''
+is not enough. The weight is $2\,(\tfrac92+\tfrac12)=10$: the unary factor adds one half to the weight of
+$\Theta_H$ and nothing to the two orders, and the bound is computed for the squared form, not for a form of weight nine.
+The determinants enter twice: they make the character of the mixed term trivial, and they make the scalar in
+\eqref{s4a:G} the same for $H$ and $H'$.
+\end{remark}
+
+\begin{proposition}[a variant without the unary factor]\label{s4a:fourth}
+In Theorem~\ref{s4a:thm} it suffices that $a_H(t)=a_{H'}(t)$ and $a_P(t)=a_{P'}(t)$ for $0\le t\le216$.
+\end{proposition}
+
+\begin{proof}
+Put $D=\Theta_H-\Theta_{H'}$ and $F=D^4=\sum_{j=0}^{4}(-1)^j\binom4j\,\Theta_H^{4-j}\Theta_{H'}^{\,j}$. Each term is
+the theta series of an even positive definite matrix of size $36$ with determinant $(24^{18})^2$ whose inverse times
+$576$ is even, so by Lemma~\ref{s4a:mod} (with $k=18$) $F$ is a modular form of weight $18$ for $\Gamma_0(576)$ with
+trivial character. By Lemma~\ref{s4a:inv}, $\tau^{-18}F(-1/(576\tau))=-576^{18}24^{-18}(\Theta_P-\Theta_{P'})^4$, since
+$\bigl((576\tau/i)^{9/2}\bigr)^4=(576\tau)^{18}i^{-18}$ and $i^{-18}=-1$. If the
+coefficients agree through $T$, both minima in Lemma~\ref{s4a:val} are at least $4(T+1)$, and
+$8(T+1)>18\cdot1152/12=1728$ as soon as $T\ge216$. Hence $F=0$ and $D=0$.
+\end{proof}
+
+For the $208$ matrices both statements apply, and Proposition~\ref{s4a:fourth} has a margin: $8\cdot241=1928>1728$.
+The conclusion therefore does not depend on the last twenty-four coefficients.
+
+\providecommand{\Z}{\mathbb Z}
+\providecommand{\Q}{\mathbb Q}
+
+\subsection{208 classes in eight genera}\label{s4b:sec}
+
+Let $H$ be an even positive definite matrix of size $n$, with $e(x)=\tfrac12x^{t}Hx$ as before. Two such matrices
+$H,H'$ are \emph{isometric} if $H'=U^{t}HU$ with $U\in\operatorname{GL}_n(\Z)$. For an integer $T\ge1$ let
+\[
+   S_T(H)=\{x\in\Z^n:\ 0<e(x)\le T\},
+\]
+a finite set closed under $x\mapsto-x$, and let $R_T(H)\subset S_T(H)$ contain exactly one vector of each antipodal
+pair $\{x,-x\}$.
+
+\paragraph{A pairing statistic.} Put
+\begin{equation}\label{s4b:K}
+   K_T(H)=\sum_{x\in R_T(H)}\ \sum_{y\in R_T(H)} e(x)\,e(y)\,\bigl(x^{t}Hy\bigr)^{2}.
+\end{equation}
+The sum is over \emph{ordered} pairs and includes the diagonal $x=y$. With $M_T=\sum_{x\in R_T(H)}e(x)\,xx^{t}$ one has
+$K_T(H)=\operatorname{tr}\bigl((HM_T)^2\bigr)$, because
+$\operatorname{tr}(Hxx^{t}Hyy^{t})=(x^{t}Hy)^2$.
+
+\begin{lemma}\label{s4b:inv}
+$K_T(H)$ does not depend on the choice of $R_T(H)$, and $K_T(U^{t}HU)=K_T(H)$ for $U\in\operatorname{GL}_n(\Z)$.
+The same holds for $\det\bigl(\sum_{x\in R_T(H)}xx^{t}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Each summand of \eqref{s4b:K} is unchanged when $x$ or $y$ is replaced by its negative, so
+$K_T(H)=\tfrac14\sum_{x,y\in S_T(H)}e(x)e(y)(x^{t}Hy)^2$. If $H'=U^{t}HU$, then $x\mapsto Ux$ is a bijection from
+$S_T(H')$ to $S_T(H)$ which preserves $e$ and the pairing: $e_{H'}(x)=e_H(Ux)$ and $x^{t}H'y=(Ux)^{t}H(Uy)$. For the
+determinant, $\sum xx^{t}=\tfrac12\sum_{x\in S_T}xx^{t}$ is replaced by $U^{-1}\bigl(\sum xx^{t}\bigr)U^{-t}$ and
+$\det U=\pm1$.
+\end{proof}
+
+So two matrices with different $K_T$ for a single $T$ are not isometric. The converse is false, and a statistic at one
+cutoff can lose information when the cutoff grows (Remark~\ref{s4b:cut}); we use the lemma only to separate the
+members of a finite list.
+
+\paragraph{Orthogonal splittings.} A \emph{splitting} of $H$ is a decomposition $\Z^n=M_1\oplus M_2$ into two nonzero
+subgroups with $x^{t}Hy=0$ for $x\in M_1$, $y\in M_2$; $H$ is \emph{indecomposable} if it has none.
+
+\begin{lemma}\label{s4b:split}
+Let $m$ be the least positive exponent of $H$ and let $\Z^n=M_1\oplus M_2$ be a splitting. Let $x\in\Z^n$ lie in
+neither $M_1$ nor $M_2$. Then $e(x)=e_1+e_2$, where $e_1,e_2\ge m$ are exponents of $H$. In particular
+$e(x)\ge2m$.
+\end{lemma}
+
+\begin{proof}
+Write $x=x_1+x_2$ with $x_i\in M_i$, both nonzero. Orthogonality gives $e(x)=e(x_1)+e(x_2)$, and $e(x_i)$ is the
+exponent of the nonzero vector $x_i\in\Z^n$.
+\end{proof}
+
+\begin{proposition}[graph criterion]\label{s4b:graph}
+Let $m$ be the least positive exponent of $H$, let $T\ge m$, and suppose that no $t\in\{2m,\dots,T\}$ with $a_H(t)>0$
+can be written as $t=e_1+e_2$ with $a_H(e_1)>0$, $a_H(e_2)>0$, $e_1,e_2\ge m$. If the graph on $R_T(H)$ with an edge
+$\{x,y\}$ whenever $x^{t}Hy\neq0$ is connected, and $R_T(H)$ spans $\Q^n$, then $H$ is indecomposable.
+\end{proposition}
+
+\begin{proof}
+Given a splitting, Lemma~\ref{s4b:split} and the hypothesis on exponents show that every $x\in R_T(H)$ lies in $M_1$
+or in $M_2$. Two vectors in different summands are orthogonal, so by connectedness all of $R_T(H)$ lies in one summand,
+say $M_1$. Then $M_1$ has rank $n$ and $M_2=0$.
+\end{proof}
+
+For $T<2m$ the hypothesis on exponents is empty. For $T\ge2m$ it cannot be dropped: the matrix $22\cdot I_9$ has
+$m=11$, it is decomposable, and its vectors of exponent at most $23$ (nine pairs of exponent $11$ and seventy-two pairs
+$\pm e_i\pm e_j$ of exponent $22=11+11$) form a connected spanning graph.
+
+\begin{theorem}\label{s4b:thm}
+Let $H_0,\dots,H_{207}$ be the $208$ matrices of Corollary~\ref{s4a:cor}, given as data in Section~\ref{ld:sec:verify}; their common series begins
+\[
+   1+2q^{11}+4q^{14}+4q^{15}+8q^{17}+4q^{18}+16q^{20}+8q^{21}+24q^{23}+8q^{24}+\cdots .
+\]
+\begin{enumerate}
+\item The integers $K_{20}(H_i)$ are pairwise distinct. Hence the $208$ matrices are pairwise non-isometric.
+\item Every $H_i$ is indecomposable.
+\item The $2$-adic valuations of the elementary divisors of $H_i$ take eight different forms. With $r_j$ the number of
+elementary divisors of valuation $j$, the strings $(r_0,\dots,r_5)$ and the numbers of matrices are
+\[
+\begin{array}{c|cccccccc}
+(r_0,\dots,r_5)&011511&012321&013131&013212&021231&021312&022122&031113\\\hline
+\text{matrices}&4&4&16&20&20&40&16&88
+\end{array}
+\]
+Hence the $208$ matrices lie in at least eight genera.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+All three parts rest on finite computations with exact integers, described in Section~\ref{ld:sec:verify}: for every $i$ the complete
+list $R_{23}(H_i)$, and the elementary divisors of $H_i$.
+
+(1) $R_{20}(H_i)$ has $1+2+2+4+2+8=19$ elements, at the exponents $11,14,15,17,18,20$. The $208$ values of
+\eqref{s4b:K} at $T=20$ are pairwise distinct; they lie between $18\,487\,140$ and $22\,922\,244$, and the two closest
+differ by $168$. Apply Lemma~\ref{s4b:inv}.
+
+(2) The least exponent is $m=11$, and $R_{23}(H_i)$ has $35$ elements, at the exponents $11$, $14$, $15$, $17$, $18$, $20$, $21$, $23$, with
+$1$, $2$, $2$, $4$, $2$, $8$, $4$, $12$ elements respectively. The only sums $e_1+e_2\le23$ with $e_1,e_2\ge11$ are $22=11+11$ and $23=11+12$; the
+exponent $22$ does not occur, and $23=11+12$ is not a sum of two exponents because $12$ does not occur. So the
+hypothesis of Proposition~\ref{s4b:graph} holds for $T=23$. For every $i$ the graph on $R_{23}(H_i)$ is connected and
+$\det\bigl(\sum_{x\in R_{23}(H_i)}xx^{t}\bigr)>0$, so $R_{23}(H_i)$ spans $\Q^9$. (For $162$ of the matrices already
+$R_{21}(H_i)$ is connected and spanning, and then no condition on exponents is needed; the other $46$ first span at
+$23$.)
+
+(3) Isometry over $\Z_2$ preserves the elementary divisors of the Gram matrix up to $2$-adic units, so the string
+$(r_j)$ is an invariant of the genus. The eight strings are different.
+\end{proof}
+
+That there are \emph{exactly} eight genera among the $208$ follows from part~(3) together with
+Theorem~\ref{s1:thm:criterion}(3) (equal series and equal strings give one genus), whose hypothesis holds by
+Corollary~\ref{s4a:cor}; part~(3) alone gives the lower bound, which is all that the
+inequality $g(9)\ge8$ needs.
+
+\begin{remark}[the cutoff is part of the statement]\label{s4b:cut}
+Counting distinct values of $K_T$ among the $208$ matrices gives $196$, $205$, $208$, $207$, $207$ for
+$T=17,18,20,21,23$. At $T=21$ the matrices with indices $4$ and $31$ have the same value $31\,748\,772$, although
+$K_{20}$ is $19\,888\,644$ and $19\,997\,508$; at $T=23$ the indices $65$ and $97$ coincide. So the statement must name
+$T=20$, inclusive. Other conventions for \eqref{s4b:K} change the numbers but not the conclusion: the diagonal
+contributes $4\sum_{x\in R_{20}}e(x)^4=8\,067\,036$ for every matrix, so omitting it, or summing over unordered pairs,
+replaces $K_{20}$ by $K_{20}-8\,067\,036$ or by $(K_{20}+8\,067\,036)/2$, and distinct values stay distinct.
+A second separating integer, without weights, is $\det\bigl(\sum_{x\in R_{23}(H_i)}xx^{t}\bigr)$: its $208$ values are
+pairwise distinct, from $3\,542\,925$ to $12\,333\,888$ (index $0$ gives $8\,632\,918$).
+\end{remark}
+
+\begin{remark}[an example by hand]\label{s4b:hand}
+For the first two matrices the three shortest pairs already differ. In $H_0$ the vector $x=(1,0,1,1,0,0,0,0,0)$ has
+exponent $11$, and $y=(1,-1,0,1,0,0,0,0,0)$, $z=(2,-1,0,0,0,1,1,-1,1)$ have exponent $14$; their pairings are
+$x^{t}H_0y=4$, $x^{t}H_0z=-4$, $y^{t}H_0z=-4$. In $H_1$ the corresponding vectors are $x=(0,1,0,0,0,1,0,0,0)$,
+$y=(0,1,0,0,0,0,0,-1,0)$, $z=(0,1,0,0,0,0,0,0,0)$ with pairings $-8$, $4$, $4$. Up to sign these are the only vectors
+of exponent at most $14$, so an isometry would carry $\pm x$ to $\pm x$ and $\{\pm y,\pm z\}$ to $\{\pm y,\pm z\}$ and
+preserve absolute pairings; but $\{|x^{t}Hy|,|x^{t}Hz|\}$ is $\{4,4\}$ for $H_0$ and $\{8,4\}$ for $H_1$. In numbers,
+$K_{14}=11^2 22^2+2\cdot14^2 28^2+2\,(11\cdot14\,(a^2+b^2)+14^2c^2)$ with $(a,b,c)$ the three pairings:
+$382\,020$ for $H_0$ and $396\,804$ for $H_1$.
+\end{remark}
+
+\section{What is proved and what is not}\label{ld:sec:open}
+\subsection{What each theorem rests on}\label{ld:sec:rests}
+Theorem~\ref{ld:thm:local} is proved in Section~\ref{s1:sec:local} by hand, with one outside input: the
+classification of finite linking pairings of Kawauchi and Kojima \cite[Theorem~4.1]{KK1980}. The upper bounds of
+Theorem~\ref{ld:thm:main} follow from Theorem~\ref{ld:thm:local} and the finite count of
+together with exact finite computations and the modular arguments of Sections~\ref{lf:sec:lower} and~\ref{sec:nine}.
+Those arguments use Poisson summation and the valence formula for $\Gamma_0(N)$.
+those arguments cite the transformation law of theta series and the valence formula for $\Gamma_0(N)$.
+Theorem~\ref{ld:thm:nine} rests on Sections~\ref{s4a:sec} and~\ref{s4b:sec} and on finite checks of the $208$
+matrices alone. Section~\ref{ld:sec:deps} lists the dependencies in detail.
+
+\subsection{Is 208 the number of classes with that series?}\label{ld:sec:exact}
+Theorem~\ref{ld:thm:nine} exhibits $208$ distinct classes with this series. They have eight
+distinct dyadic rank strings. By Theorem~\ref{ld:thm:local}, two matrices with one series and
+one string belong to one genus. Thus exactly eight genera occur among these $208$ matrices.
+Ruling out a further class would require an exhaustive argument starting from an arbitrary
+lattice with the same series. No such assertion is needed or made here. Even an exhaustive
+answer for this series would leave the maximum over all series to be determined.
+
+\subsection{Why rank nine is open by one}\label{ld:sec:nineopen}
+The count of Section~\ref{s2:sec:bounds} leaves nine dyadic rank strings with one series-visible datum in rank nine,
+and Remark~\ref{s2:rem:ceiling} shows that even the distributions of the exponent modulo every
+integer can agree on all nine strings. The $208$ matrices of Theorem~\ref{ld:thm:nine} meet eight
+of the strings. The string $(2,1,1,1,1,1,2)$ does not occur among them. Proving $g(9)=9$
+would require nine genera with one common series. Proving $g(9)=8$ would require an obstruction
+to nine genera that works for every series.
+
+
+\subsection{When a finite comparison is enough}\label{ld:sec:prefix}
+Agreement through a cutoff proves equality only with a reason that the cutoff suffices.
+Here we use explicit identities in ranks five and six and inclusive modular bounds in ranks
+seven through nine. In the other direction a single exact discrepancy can distinguish two
+lattices. A statistic that separates classes at one cutoff need not do so at a larger one.
+The weighted statistic of Section~\ref{s4b:sec} separates all $208$ matrices at $20$ but fails at $21$.
+
+\section{How to check the results}\label{ld:sec:verify}
+The package that accompanies this paper contains the paper (PDF and \TeX{} source), a reader program, the data,
+the files \texttt{README.md}, \texttt{VERIFY.md} and \texttt{expected\_output.txt}, citation and license files and a
+list of SHA-256 digests. The reader needs only Python~3.10 or later with its standard library. From the unpacked
+folder, the first checks are
+\begin{center}
+\texttt{python -I -B integrity.py}\qquad and \qquad\texttt{python -I -B reader.py example},
+\end{center}
+and the complete regeneration is \texttt{python -I -B reader.py all}. The first command checks file digests only and
+proves nothing; the second repeats the example of Section~\ref{ld:sec:example} and a few small checks from every
+section; the third recomputes every finite fact the proofs use.
+
+\begingroup\sloppy
+\subsection{The reader}\label{ne:sec:reader}
+
+The companion package provides a self-contained, offline, standard-library Python~3.10+ reader
+(\texttt{reader.py}) together with a standalone digest checker (\texttt{integrity.py}). It requires
+no third-party packages, no compiler, and no network access, writes nothing inside the package
+directory, rejects disabled assertions (\texttt{-O}, \texttt{-OO}) with exit code~1, and validates
+all numeric JSON fields as exact integers (rejecting booleans and floating-point values). Optional
+machine-readable JSON receipts written via \texttt{--json-out} must lie strictly outside the
+package directory and omit mutable timestamps and host-specific paths.
+
+\paragraph{Minimal shipped data.}
+All lattices are stored as even integral symmetric positive definite bilinear Gram matrices $H$
+in row-order upper-triangular form, with exponent $e(x)=x^tHx/2$, origin included ($a_H(0)=1$),
+both signs $x$ and $-x$ counted separately, and inclusive cutoffs $0\le t\le T$.
+The rank-five data enter as $H=2G$ (so $e(x)=G[x]$ and zero-based 2-adic indices shift by $+1$),
+and the rank-six data append the orthogonal line $[2]$.
+For rank nine the file \texttt{data/rank9\_bank208.json} retains only the 208 upper triangles, the
+zero-based reciprocal partner indices $\sigma(i)$, and the integral $9\times 9$ basis changes $Z_i$.
+Redundant dyadic labels, parent indices, and line vectors are omitted; every local invariant is
+recomputed from the matrices themselves.
+
+\paragraph{Commands and exit codes.}
+Running with \texttt{python -I -B} from any working directory (including paths with spaces)
+supports the stages \texttt{identity}, \texttt{example}, \texttt{clusters}, \texttt{low},
+\texttt{quick}, \texttt{full}, \texttt{damage}, \texttt{all}, and \texttt{prereqs}.
+Stages \texttt{low}, \texttt{quick}, \texttt{full}, and \texttt{all} each run the \texttt{clusters}
+recount internally; \texttt{clusters} is also callable on its own.
+Exit codes are \texttt{0} (\textsc{pass}), \texttt{1} (\textsc{fail}, including disabled assertions
+or corrupt inputs), \texttt{2} (bad usage, output path inside the package, or failed standalone
+\texttt{identity}), and \texttt{3} (\textsc{incomplete}, returned for a partial
+\texttt{--only-indices} subset on \texttt{full} or \texttt{--skip-full} on \texttt{all}).
+Every stage other than standalone \texttt{identity} verifies \texttt{SHA256SUMS} both before and
+after execution (excluding root \texttt{.git} metadata and \texttt{\_\_pycache\_\_} caches).
+A passing \texttt{identity} check establishes byte identity only; it proves no theorem.
+
+\paragraph{What is checked directly versus what requires the proof.}
+\begin{itemize}
+\item \emph{Worked example (\texttt{example}):} reproduces the worked rank-five row-B ($c=3$)
+  example of Example~\ref{ld:ex:rank5} (lattices $L_2,L_3$ for
+  $Q=(x_1^2+x_2^2+3x_3^2+7x_4^2+12z^2)/8$): explicit basis, index~$512$, determinants $\det G=2016$,
+  first rows $(3,2,4,2,2)$ and $(3,2,5,0,6)$, evenness outside the first row and column, ranks
+  $1$ and $2$ modulo~$2$, zero-based strings $[0,1,3,1]$ and $[0,2,1,2]$ for $H=2G$, the
+  $Q$-preserving sign-map involution between $L_2$ and $L_3$ on all lattice vectors with
+  $|{\text{coordinate}}|\le 7$, and equality of $a(t)$ for $0\le t\le 40$ with
+  $a(0..10)=(1,0,0,2,2,2,2,8,4,10,16)$. It also spotlights the first four rank-seven matrices
+  through $T=8$, rank-nine duality on $0\leftrightarrow 2$ and fixed point $73$, row-$0$ short
+  vectors through $T=23$ (span determinant $8{,}632{,}918$), weighted-trace separation $K_{20}$
+  versus the $K_{21}$ collision on rows $4$ and $31$, and the two-cusp order inequality
+  $482+482=964>960$.
+\item \emph{Finite bounds (\texttt{clusters}, \texttt{low}):} recounts the connected dyadic
+  ambiguity table through mass~$9$ by two independent algorithms (multigraded generating series
+  and direct backtracking), yielding totals $1,3,11,34,108,336,1049,3267,10179$ and maxima
+  $1,1,1,1,2,2,4,6,9$ (no proper product of disjoint clusters exceeds $6$ at mass~$9$). Checks
+  all $12{,}288$ signed mod-16 transitions in rank five, orthogonal extensions in rank six, all
+  three sets of four rank-seven matrices through $T=32$ (determinant $442{,}368$, level $48$), and
+  all three sets of six rank-eight matrices through $T=128$ (determinant $7{,}340{,}032$, level
+  $224$), with indecomposability verified on the first set in ranks seven and eight (sets~1 and~2
+  are included as optional extra examples beyond the primary witness sets).
+\item \emph{Direct rank-nine verification (\texttt{full}):} verifies evenness, positivity,
+  determinant $24^9=2{,}641{,}807{,}540{,}224$, exact level $576$, even integrality of
+  $576H_i^{-1}$ using the ordinary matrix inverse, unimodularity $|\det Z_i|=1$
+  ($110$ entries with $\det Z_i=-1$ and $98$ with $+1$; fixed points $73,74,77,87$ have
+  determinants $-1,+1,-1,+1$), and $Z_i^t(576H_i^{-1})Z_i=H_{\sigma(i)}$ with $\sigma$ an
+  involution of four fixed points and $102$ two-cycles. It recomputes the eight dyadic rank lists
+  both by exact integral Smith normal form over $\Z$ and by unit-pivot elimination modulo $2^{28}$
+  (which exceeds $v_2(\det H)=27$ and therefore never truncates an invariant factor). It checks
+  short vectors through $T=23$ against an independent rational $LDL^t$ enumerator, confirms
+  non-closure under addition of two short exponents (including $a(12)=a(22)=0$), connectedness of
+  the nonorthogonality graph, and full nine-dimensional span ($162$ rows first span at $21$, $46$
+  at $23$). It checks $K_T$ at $T=17,18,20,21,23$ by both the matrix trace and the explicit ordered
+  pair sum, giving $196,205,208,207,207$ distinct values ($K_{20}$ ranges from $18{,}487{,}140$ to
+  $22{,}922{,}244$; rows $4$ and $31$ share $K_{21}=31{,}748{,}772$). Finally, it counts all $241$
+  coefficients $0\le t\le 240$ for every matrix using fraction-free integer Schur complements with
+  checked inner recurrence endpoints, obtaining the identical array with sum $2{,}397{,}965$ per
+  matrix and grand total $498{,}776{,}720$. Stage \texttt{quick} stops at $T=60$ (sum $4{,}877$,
+  order total $244\le 960$) and explicitly reports that it does not satisfy the two-cusp bound.
+\item \emph{Adverse tests (\texttt{damage}):} re-hashes \texttt{SHA256SUMS} on disposable copies
+  before running \texttt{reader.py} to confirm mathematical rejection independent of byte identity,
+  testing scale changes, odd diagonals, omitted signs or origins, repeated matrices, wrong partner
+  permutations, corrupted or non-unimodular $Z$, unweighted trace normalization, cutoff ties
+  (including the math-level $K_{21}$ collision), missing local rank strings, inadequate modular
+  cutoffs, malformed JSON (booleans, floats, truncation), corrupted rank-five sign flips,
+  same-genus rank-seven swaps, exhausted $2$-adic precision ($M=5$), disabled assertions,
+  inside-package outputs, partial runs, bad usage, and digest/path-escape/unexpected-file faults.
+\end{itemize}
+
+\paragraph{Measured runs and trust boundary.}
+In tests of the supplied code on Windows (AMD64, Python~3.11.9) \texttt{full --workers 1} completes in $115.2\,$s ($33\,$MiB
+peak commit), \texttt{full --workers 4} in $43.8\,$s ($88\,$MiB), \texttt{quick} in $16.9\,$s
+($33\,$MiB), and \texttt{damage} ($35/35$ checks) in $47.9\,$s ($50\,$MiB). On Linux
+(Ubuntu~24.04 under WSL, Python~3.12.16) \texttt{all --workers 1} passes in $96.8\,$s (peak
+$78\,$MB), including unprivileged symlink rejection inside \texttt{damage}.
+The reader checks the finite hypotheses of Theorems~A and~C; the modular and local arguments are
+proved in the paper.
+\par\endgroup
+
+\subsection{What a computer is needed for}\label{ld:sec:computer}
+A reader can check by hand the local theorem (Section~\ref{s1:sec:local}), the localization argument and the small
+cases of the count (Section~\ref{s2:sec:bounds}), the example of Section~\ref{ld:sec:example}, the rank-five and
+rank-six constructions (Section~\ref{lf:sec:lower}) and the modular arguments (Sections~\ref{lf:sec:lower}
+and~\ref{s4a:sec}), given the cited theorems. A computer is needed for the following finite facts: the complete count
+of dyadic rank strings through mass nine; the determinants, levels, elementary divisors and coefficients of the
+displayed rank-seven and rank-eight matrices up to their modular bounds; and, for the $208$ rank-nine matrices, the
+dual maps, the $241$ common coefficients, the short vectors through exponent $23$, the weighted statistic at
+cutoff $20$ and the dyadic rank strings. The reader recomputes each of these from the Gram matrices; no stored label
+or digest is used as evidence for a mathematical statement.
+
+\section{Dependencies, prior work and AI assistance}\label{ld:sec:deps}
+\subsection{Dependencies}\label{ld:sec:deptable}
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}}
+\toprule
+Result & Proved here & Cited or computed\\
+\midrule
+Theorem~\ref{ld:thm:local} & Section~\ref{s1:sec:local}: residue averages, Gauss sums, odd primes, the finite
+pairing attached to a matrix, the lift to $\Z_2$ & \cite[Theorem~4.1]{KK1980} (classification of linkings)\\
+Upper bounds in Theorem~\ref{ld:thm:main} & Theorem~\ref{ld:thm:local}, part~3, and Section~\ref{s2:sec:bounds}: localization and
+the reduction to a finite count & the count of dyadic rank strings through mass nine (two programs)\\
+Lower bounds in ranks $5$--$8$ & Section~\ref{lf:sec:lower} and Lemma~\ref{s4a:mod} & finite coefficient checks, Poisson summation and the valence formula\\
+Theorem~\ref{ld:thm:nine} & Sections~\ref{s4a:sec} and~\ref{s4b:sec}. The count of eight genera uses Theorem~\ref{ld:thm:local}, part~3 & finite checks on the $208$ matrices, Poisson summation and the valence formula\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Outside results}\label{ld:sec:outside}
+The following outside results are used, each in the form stated where it is applied.
+\begin{itemize}
+\item The classification of finite linking pairings by their cyclic ranks, the odd-prime symbols and the phases of
+  Gauss sums, \cite[Theorem~4.1, with Definitions~1.2 and~2.1 and Corollary~2.1]{KK1980}. Used in the proof of
+  Theorem~\ref{ld:thm:local}, part~3, and through it in the upper bounds of Theorem~\ref{ld:thm:main} and in the
+  count of exactly eight genera among the 208 matrices of Theorem~\ref{ld:thm:nine}. The lower bounds use only the easy
+  direction (one genus gives equal elementary divisors) and need no outside input at the prime~2.
+\item Lemma~\ref{s4a:mod} derives the transformation for ranks $8,16,20,36$ in the
+  square-determinant case used here. The general law is included for comparison in the references.
+\item Theta inversion by Poisson summation \cite[Theorem~2 and Proposition~1]{ElkiesTheta}.
+\item The valence formula for congruence subgroups \cite[Theorem~3.11]{BruinDahmen} and the index of $\Gamma_0(N)$
+  \cite[Proposition~4.3.3(1)]{Schultz}.
+\end{itemize}
+Facts about Jordan splittings over $\Z_p$ are proved in the text; \cite{OMeara} is cited for comparison only.
+
+
+\subsection{Earlier work}\label{ld:sec:earlier}
+Lattices with one theta series need not be isometric: Conway and Sloane gave a four-parameter family of such pairs in
+rank four \cite[Theorem~1]{CS}, and in rank three the theta series determines the isometry class
+\cite[Theorem~4.4]{Sch97}. By Theorem~\ref{ld:thm:main}, lattices of rank at most four with one theta series always lie in
+one genus. The constructions and arguments of this paper were developed in the author's earlier internal notes,
+which are not published; this paper is meant to be the reference for them. We searched the literature only in a
+limited way. We did not find an earlier treatment of the number $g(n)$, and we make no claim about priority.
+
+\subsection{AI assistance and review}\label{ld:sec:ai}
+AI systems assisted the author throughout, including in the research, the proofs, the programs, the tests, the writing and an
+internal review in which separately run AI assistants checked one another's sections and recomputed the finite facts with
+independently written programs. There is no independent human referee report. The author is responsible for the
+content.
+
+\begin{thebibliography}{99}
+\bibitem{BruinDahmen} P.~Bruin and S.~Dahmen,
+\href{https://vdeangel.xula.edu/ModularForms/PreTeXt/output/web/external/Bruin-Dahmen_ModularForms.pdf}{\emph{Modular Forms}}, lecture notes, Spring 2020.
+\bibitem{CS} J.~H.~Conway and N.~J.~A.~Sloane, Four-dimensional lattices with the same theta series,
+\emph{Internat. Math. Res. Notices} \textbf{1992}, no.~4, 93--96.
+\bibitem{ElkiesTheta} N.~D.~Elkies, \href{https://people.math.harvard.edu/~elkies/aws09.pdf}{\emph{Theta functions and weighted theta functions of Euclidean lattices, with
+some applications}}, lecture notes, draft of March 2009.
+\bibitem{KK1980} A.~Kawauchi and S.~Kojima, Algebraic classification of linking pairings on 3-manifolds,
+\emph{Math. Ann.} \textbf{253} (1980), 29--42.
+
+\bibitem{OMeara} O.~T.~O'Meara, \emph{Introduction to Quadratic Forms}, Springer, 1963.
+\bibitem{Sch97} A.~Schiemann, Ternary positive definite quadratic forms are determined by their theta series,
+\emph{Math. Ann.} \textbf{308} (1997), 507--517.
+\bibitem{Schultz} D.~Schultz,
+\href{https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/d/34699/files/2015/10/ModFormNotes91827.pdf}{\emph{Notes on Modular Forms}}, 13 October 2015.
+
+\bibitem{Voight} J.~Voight, \emph{Quaternion Algebras}, Graduate Texts in Mathematics 288, Springer, 2021.
+\bibitem{Zagier123} D.~Zagier, Elliptic modular forms and their applications, in: \emph{The 1-2-3 of Modular Forms},
+Universitext, Springer, 2008, 1--103.
+\end{thebibliography}
+
+\end{document}
